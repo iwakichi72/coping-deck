@@ -1,0 +1,32 @@
+export type TherapyType = 'CBT' | 'DBT' | 'ACT' | 'BehavioralActivation' | 'Mixed';
+
+export type EmotionType = '不安' | '怒り' | '落ち込み' | '自責' | '焦り' | '回避' | '孤独' | '無気力';
+
+export type Difficulty = 1 | 2 | 3 | 4 | 5;
+
+export interface FutureArenaHooks {
+  recommendedEnemyTypes?: string[];
+  usefulAgainst?: string[];
+  expectedEffects?: string[];
+  realWorldQuestHint?: string;
+}
+
+export interface SkillCard {
+  id: string;
+  title: string;
+  therapyType: TherapyType;
+  targetEmotions: EmotionType[];
+  difficulty: Difficulty;
+  scenarioTags: string[];
+  description: string;
+  whenToUse: string;
+  steps: string[];
+  userPrompt: string;
+  example: string;
+  caution: string;
+  practiceHints: string[];
+  futureArenaHooks: FutureArenaHooks;
+  isPreset: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
