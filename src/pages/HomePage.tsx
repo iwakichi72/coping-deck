@@ -1,32 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SafetyNotice } from '../components/SafetyNotice';
-import { getCards, saveCards } from '../storage/skillCardStorage';
+import { getCards } from '../storage/skillCardStorage';
 import { getLogs } from '../storage/usageLogStorage';
 import { computeHomeStats } from '../domain/stats';
 import type { HomeStats } from '../domain/stats';
 import type { SkillCard } from '../domain/skillCardTypes';
-import { presetSkillCards } from '../data/presetSkillCards';
 import { CardBadge } from '../components/CardBadge';
-import { presetEnemies } from '../data/presetEnemies';
-import { getDexEntries, saveDexEntry } from '../storage/arenaStorage';
-import type { DexEntry } from '../domain/arenaTypes';
-import { initUnlocks } from '../storage/unlockStorage';
-
-const VERSION_KEY = 'coping_deck_version';
-const CURRENT_VERSION = '2';
-
-function runMigration(): void {
-  const stored = localStorage.getItem(VERSION_KEY);
-  if (stored !== CURRENT_VERSION) {
-    localStorage.removeItem('coping_deck_skill_cards');
-    localStorage.removeItem('coping_deck_usage_logs');
-    localStorage.removeItem('coping_deck_battle_sessions');
-    localStorage.removeItem('coping_deck_dex_entries');
-    localStorage.removeItem('coping_deck_unlocked_cards');
-    localStorage.setItem(VERSION_KEY, CURRENT_VERSION);
-  }
-}
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -34,43 +14,9 @@ export function HomePage() {
   const [cards, setCards] = useState<SkillCard[]>([]);
 
   useEffect(() => {
-    // Version migration: clear stale data if needed
-    runMigration();
-
-    // Ensure starter cards are unlocked
-    initUnlocks();
-
-    // Seed with presets if localStorage is empty
-    const existing = getCards();
-    if (existing.length === 0) {
-      saveCards(presetSkillCards);
-      setCards(presetSkillCards);
-    } else {
-      setCards(existing);
-    }
-
-    // Seed empty dex entry stubs for all 6 enemies if none exist
-    const existingDex = getDexEntries();
-    if (existingDex.length === 0) {
-      const now = new Date().toISOString();
-      presetEnemies.forEach(enemy => {
-        const stub: DexEntry = {
-          enemyId: enemy.id,
-          firstEncounteredAt: now,
-          lastEncounteredAt: now,
-          encounterCount: 0,
-          befriendCount: 0,
-          isBefriended: false,
-          playerInsights: [],
-          effectiveCardIds: [],
-          realWorldQuestsCompleted: [],
-        };
-        saveDexEntry(stub);
-      });
-    }
-
     const logs = getLogs();
     const allCards = getCards();
+    setCards(allCards);
     setStats(computeHomeStats(allCards, logs));
   }, []);
 

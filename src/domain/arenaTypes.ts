@@ -39,6 +39,8 @@ export type BattlePhase =
   | 'acceptance'
   | 'complete';
 
+export type CardResonance = 'strong' | 'steady' | 'low';
+
 export interface BattleTurn {
   turnNumber: number;
   attackLine: string;
@@ -46,6 +48,8 @@ export interface BattleTurn {
   cardTitle: string;
   workInput: string;
   narrativeText: string;
+  resonance: CardResonance;
+  influenceReduction: number;
   influenceBefore: number;
   influenceAfter: number;
 }

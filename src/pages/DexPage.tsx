@@ -134,7 +134,7 @@ export function DexPage() {
         <div className="grid grid-cols-2 gap-3">
           {presetEnemies.map(enemy => {
             const entry = entries.find(e => e.enemyId === enemy.id);
-            const encountered = !!entry;
+            const encountered = (entry?.encounterCount ?? 0) > 0;
             const befriended = entry?.isBefriended ?? false;
 
             return (

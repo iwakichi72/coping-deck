@@ -1,20 +1,49 @@
-import type { VirtualEnemy, BattleSession, BattleTurn, DexEntry } from './arenaTypes';
+import type { VirtualEnemy, BattleSession, BattleTurn, DexEntry, CardResonance } from './arenaTypes';
 import type { SkillCard } from './skillCardTypes';
 
+export function getCardResonance(card: SkillCard, enemy: VirtualEnemy): CardResonance {
+  if (enemy.recommendedSkillCardIds.includes(card.id)) {
+    return 'strong';
+  }
+
+  const sharesEmotion = card.targetEmotions.some(emotion =>
+    enemy.triggeredEmotions.includes(emotion)
+  );
+  const sharesScenarioTag = card.scenarioTags.some(tag =>
+    enemy.scenarioTags.includes(tag)
+  );
+
+  return sharesEmotion || sharesScenarioTag ? 'steady' : 'low';
+}
+
 export function calculateInfluenceReduction(card: SkillCard, enemy: VirtualEnemy): number {
-  const isRecommended = enemy.recommendedSkillCardIds.includes(card.id);
-  const base = Math.floor(Math.random() * 15) + 10; // 10-25
-  return isRecommended ? base + 10 : base;
+  const resonance = getCardResonance(card, enemy);
+  const base = Math.floor(Math.random() * 9) + 12; // 12-20
+
+  if (resonance === 'strong') return base + 14;
+  if (resonance === 'steady') return base + 6;
+  return base;
 }
 
 export function generateNarrativeText(
-  _card: SkillCard,
-  _enemy: VirtualEnemy,
-  influenceAfter: number
+  card: SkillCard,
+  enemy: VirtualEnemy,
+  influenceAfter: number,
+  resonance: CardResonance
 ): string {
   if (influenceAfter <= 0) {
-    return '声が完全に静まった。何かが変わった気がする。';
+    return `${enemy.name} の声が静かになった。${card.title} を通して、少し距離を取れた。`;
   }
+
+  if (resonance === 'strong') {
+    const lines = [
+      `${card.title} がこの声によく噛み合った。影響力が大きくゆるんだ。`,
+      `このパターンには ${card.title} が通じやすい。声の輪郭が少し見えてきた。`,
+      `${enemy.name} の言い分に、別の見方を差し込めた。`,
+    ];
+    return lines[Math.floor(Math.random() * lines.length)];
+  }
+
   if (influenceAfter <= 20) {
     const lines = [
       '影響力がほとんど消えていく。もう少しだ。',
@@ -32,10 +61,20 @@ export function generateNarrativeText(
     ];
     return lines[Math.floor(Math.random() * lines.length)];
   }
+
+  if (resonance === 'low') {
+    const lines = [
+      '少し変化はあった。別の角度のカードも試せそうだ。',
+      'このカードだけでは、まだ声の芯には届きにくいかもしれない。',
+      '探りながら進んでいる。次は感情や状況に近いカードを選んでもよさそうだ。',
+    ];
+    return lines[Math.floor(Math.random() * lines.length)];
+  }
+
   const lines = [
-    'スキルを使った。少し変化があった。',
-    '効果がある。続けよう。',
-    '声がわずかに小さくなった。',
+    'スキルが少し通じた。声との距離ができつつある。',
+    '手応えがある。次の声にも応答してみよう。',
+    '声が少し小さくなった。選び方は悪くない。',
     '一歩進んだ感覚がある。',
   ];
   return lines[Math.floor(Math.random() * lines.length)];
@@ -96,10 +135,12 @@ export function applyCardToBattle(
 ): BattleTurn {
   const turnNumber = session.turns.length;
   const attackLine = getNextAttackLine(enemy, turnNumber);
+  const resonance = getCardResonance(card, enemy);
   const reduction = calculateInfluenceReduction(card, enemy);
   const influenceBefore = session.currentInfluence;
   const influenceAfter = Math.max(0, influenceBefore - reduction);
-  const narrativeText = generateNarrativeText(card, enemy, influenceAfter);
+  const influenceReduction = influenceBefore - influenceAfter;
+  const narrativeText = generateNarrativeText(card, enemy, influenceAfter, resonance);
 
   return {
     turnNumber,
@@ -108,6 +149,8 @@ export function applyCardToBattle(
     cardTitle: card.title,
     workInput,
     narrativeText,
+    resonance,
+    influenceReduction,
     influenceBefore,
     influenceAfter,
   };

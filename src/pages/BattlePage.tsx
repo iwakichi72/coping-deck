@@ -8,8 +8,8 @@ import { getEnemyById } from '../data/presetEnemies';
 import { getCards, getCardById } from '../storage/skillCardStorage';
 import { saveSession, getDexEntry } from '../storage/arenaStorage';
 import { saveDexEntry } from '../storage/arenaStorage';
-import { applyCardToBattle, generateRealWorldQuest, updateDexEntry, getNextAttackLine } from '../domain/arenaEngine';
-import type { BattleSession, BattlePhase } from '../domain/arenaTypes';
+import { applyCardToBattle, generateRealWorldQuest, updateDexEntry, getNextAttackLine, getCardResonance } from '../domain/arenaEngine';
+import type { BattleSession, BattlePhase, CardResonance } from '../domain/arenaTypes';
 import type { SkillCard } from '../domain/skillCardTypes';
 import type { PracticeScenario } from '../domain/arenaTypes';
 import type { VirtualEnemy } from '../domain/arenaTypes';
@@ -34,16 +34,53 @@ function InfluenceBar({ current, max }: { current: number; max: number }) {
   );
 }
 
+const RESONANCE_META: Record<CardResonance, { label: string; hint: string; className: string }> = {
+  strong: {
+    label: '相性◎',
+    hint: 'この声に特に合うカード',
+    className: 'bg-emerald-950/50 text-emerald-300 border-emerald-800/70',
+  },
+  steady: {
+    label: '相性○',
+    hint: '感情や状況が近いカード',
+    className: 'bg-sky-950/50 text-sky-300 border-sky-800/70',
+  },
+  low: {
+    label: '探索',
+    hint: '別角度から試すカード',
+    className: 'bg-zinc-800 text-zinc-400 border-zinc-700',
+  },
+};
+
+const RESONANCE_WEIGHT: Record<CardResonance, number> = {
+  strong: 0,
+  steady: 1,
+  low: 2,
+};
+
+function ResonanceBadge({ resonance }: { resonance: CardResonance }) {
+  const meta = RESONANCE_META[resonance];
+  return (
+    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.className}`}>
+      {meta.label}
+    </span>
+  );
+}
+
 // Card selection item
 function CardItem({
   card,
   isSelected,
+  resonance,
   onSelect,
 }: {
   card: SkillCard;
   isSelected: boolean;
+  resonance: CardResonance;
   onSelect: () => void;
 }) {
+  const resonanceMeta = RESONANCE_META[resonance];
+
   return (
     <button
       onClick={onSelect}
@@ -53,11 +90,17 @@ function CardItem({
           : 'border-zinc-800 bg-zinc-900 hover:border-zinc-700'
       }`}
     >
-      <div className="flex items-center gap-2 mb-1">
-        <CardBadge therapyType={card.therapyType} />
-        <span className="text-zinc-200 text-sm font-medium">{card.title}</span>
+      <div className="flex items-start justify-between gap-3 mb-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <CardBadge therapyType={card.therapyType} />
+          <span className="text-zinc-200 text-sm font-medium">{card.title}</span>
+        </div>
+        <ResonanceBadge resonance={resonance} />
       </div>
       <p className="text-zinc-500 text-xs leading-relaxed line-clamp-2">{card.description}</p>
+      {isSelected && (
+        <p className="text-zinc-500 text-xs mt-2">{resonanceMeta.hint}</p>
+      )}
     </button>
   );
 }
@@ -163,6 +206,10 @@ function BattlePhaseView({
         {/* Narrative feedback */}
         {showNarrative && (
           <div className="bg-zinc-800/60 border border-zinc-700 rounded-lg px-4 py-2 transition-opacity">
+            <div className="flex items-center gap-2 mb-1">
+              <ResonanceBadge resonance={lastTurn.resonance} />
+              <span className="text-zinc-500 text-[11px]">影響力 -{lastTurn.influenceReduction}</span>
+            </div>
             <p className="text-zinc-400 text-xs">{lastNarrative}</p>
           </div>
         )}
@@ -183,6 +230,7 @@ function BattlePhaseView({
                 <CardItem
                   card={card}
                   isSelected={selectedCard?.id === card.id}
+                  resonance={getCardResonance(card, enemy)}
                   onSelect={() => {
                     if (selectedCard?.id === card.id) {
                       setSelectedCard(null);
@@ -198,6 +246,9 @@ function BattlePhaseView({
                 {selectedCard?.id === card.id && (
                   <div className="mt-2 bg-zinc-800 border border-zinc-700 rounded-xl p-4 space-y-3">
                     <p className="text-zinc-300 text-sm leading-relaxed">{card.userPrompt}</p>
+                    <p className="text-zinc-500 text-xs">
+                      {RESONANCE_META[getCardResonance(card, enemy)].hint}
+                    </p>
                     <textarea
                       value={workInput}
                       onChange={e => setWorkInput(e.target.value)}
@@ -415,7 +466,17 @@ export function BattlePage() {
   const allCards = getCards();
 
   // Only show cards that are unlocked (or non-preset generator cards)
-  const availableCards = allCards.filter(card => isUnlocked(card.id));
+  const availableCards = enemy
+    ? allCards
+      .filter(card => isUnlocked(card.id))
+      .sort((a, b) => {
+        const resonanceDiff =
+          RESONANCE_WEIGHT[getCardResonance(a, enemy)] -
+          RESONANCE_WEIGHT[getCardResonance(b, enemy)];
+        if (resonanceDiff !== 0) return resonanceDiff;
+        return a.difficulty - b.difficulty;
+      })
+    : [];
 
   const [session, setSession] = useState<BattleSession | null>(null);
   const [phase, setPhase] = useState<BattlePhase>('intro');

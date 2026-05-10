@@ -8,6 +8,7 @@ import { UsageLogPage } from './pages/UsageLogPage';
 import { ArenaPage } from './pages/ArenaPage';
 import { DexPage } from './pages/DexPage';
 import { BattlePage } from './pages/BattlePage';
+import { bootstrapApplication } from './storage/appBootstrap';
 
 function BottomNav() {
   const baseClass =
@@ -60,6 +61,8 @@ function BottomNav() {
 }
 
 export default function App() {
+  bootstrapApplication();
+
   return (
     <BrowserRouter>
       <Routes>
