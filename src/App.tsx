@@ -5,6 +5,9 @@ import { CardDetailPage } from './pages/CardDetailPage';
 import { UseCardPage } from './pages/UseCardPage';
 import { GeneratorPage } from './pages/GeneratorPage';
 import { UsageLogPage } from './pages/UsageLogPage';
+import { ArenaPage } from './pages/ArenaPage';
+import { DexPage } from './pages/DexPage';
+import { BattlePage } from './pages/BattlePage';
 
 function BottomNav() {
   const baseClass =
@@ -44,6 +47,13 @@ function BottomNav() {
           <span className="text-lg">📋</span>
           ログ
         </NavLink>
+        <NavLink
+          to="/arena"
+          className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
+        >
+          <span className="text-lg">⚔️</span>
+          アリーナ
+        </NavLink>
       </div>
     </nav>
   );
@@ -59,6 +69,9 @@ export default function App() {
         <Route path="/card/:id/use" element={<UseCardPage />} />
         <Route path="/generator" element={<GeneratorPage />} />
         <Route path="/log" element={<UsageLogPage />} />
+        <Route path="/arena" element={<ArenaPage />} />
+        <Route path="/arena/dex" element={<DexPage />} />
+        <Route path="/arena/battle/:scenarioId" element={<BattlePage />} />
       </Routes>
       <BottomNav />
     </BrowserRouter>

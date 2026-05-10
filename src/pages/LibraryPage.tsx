@@ -7,6 +7,8 @@ import type { CardStats } from '../domain/stats';
 import { computeHomeStats } from '../domain/stats';
 import { SkillCardItem } from '../components/SkillCardItem';
 import { EmptyState } from '../components/EmptyState';
+import { isUnlocked } from '../storage/unlockStorage';
+import { presetEnemies } from '../data/presetEnemies';
 
 const THERAPY_TYPES: TherapyType[] = ['CBT', 'DBT', 'ACT', 'BehavioralActivation', 'Mixed'];
 const THERAPY_LABELS: Record<TherapyType, string> = {
@@ -19,6 +21,20 @@ const THERAPY_LABELS: Record<TherapyType, string> = {
 const EMOTIONS: EmotionType[] = ['不安', '怒り', '落ち込み', '自責', '焦り', '回避', '孤独', '無気力'];
 const DIFFICULTIES = [1, 2, 3, 4, 5] as const;
 
+// Build a reverse map: cardId → enemy name that unlocks it
+function buildUnlockHintMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const enemy of presetEnemies) {
+    for (const cardId of enemy.unlocksCardIds) {
+      // Only set the first enemy that unlocks a card (in case of duplicates)
+      if (!map.has(cardId)) {
+        map.set(cardId, enemy.name);
+      }
+    }
+  }
+  return map;
+}
+
 export function LibraryPage() {
   const navigate = useNavigate();
   const [cards, setCards] = useState<SkillCard[]>([]);
@@ -26,6 +42,8 @@ export function LibraryPage() {
   const [filterTherapy, setFilterTherapy] = useState<TherapyType | 'all'>('all');
   const [filterEmotion, setFilterEmotion] = useState<EmotionType | 'all'>('all');
   const [filterDifficulty, setFilterDifficulty] = useState<number | 'all'>('all');
+
+  const unlockHintMap = buildUnlockHintMap();
 
   useEffect(() => {
     const allCards = getCards();
@@ -50,6 +68,13 @@ export function LibraryPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-zinc-100">ライブラリ</h1>
           <span className="text-sm text-zinc-500">{filtered.length}件</span>
+        </div>
+
+        {/* Unlock legend */}
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
+          <p className="text-xs text-zinc-500">
+            🔒 ロックされたカードはアリーナで敵を仲間にすると解放されます
+          </p>
         </div>
 
         {/* Filters */}
@@ -154,14 +179,40 @@ export function LibraryPage() {
           />
         ) : (
           <div className="space-y-2">
-            {filtered.map(card => (
-              <SkillCardItem
-                key={card.id}
-                card={card}
-                stats={statsMap.get(card.id)}
-                onClick={() => navigate(`/card/${card.id}`)}
-              />
-            ))}
+            {filtered.map(card => {
+              const locked = !isUnlocked(card.id);
+              const unlockHint = unlockHintMap.get(card.id);
+
+              if (locked) {
+                return (
+                  <div key={card.id} className="opacity-50">
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-zinc-300 text-sm font-medium">{card.title}</span>
+                        <span className="text-base">🔒</span>
+                      </div>
+                      <p className="text-zinc-500 text-xs leading-relaxed mt-1 line-clamp-2">
+                        {card.description}
+                      </p>
+                      {unlockHint && (
+                        <p className="text-zinc-600 text-xs mt-2">
+                          {unlockHint}を仲間にすると解放
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <SkillCardItem
+                  key={card.id}
+                  card={card}
+                  stats={statsMap.get(card.id)}
+                  onClick={() => navigate(`/card/${card.id}`)}
+                />
+              );
+            })}
           </div>
         )}
       </div>
