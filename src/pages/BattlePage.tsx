@@ -127,7 +127,7 @@ function IntroPhase({
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex items-center gap-4">
         <span className="text-4xl">{enemy.silhouetteEmoji}</span>
         <div>
-          <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">出現する防衛機制</div>
+          <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">観測対象</div>
           <div className="text-zinc-200 font-semibold">{enemy.name}</div>
           <div className="text-zinc-500 text-xs">{enemy.theme}</div>
         </div>
@@ -135,7 +135,7 @@ function IntroPhase({
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
         <p className="text-zinc-500 text-xs leading-relaxed">
-          スキルカードを使って、この声に向き合いましょう。目標は倒すことではなく、理解することです。どのカードを使うかは、あなた自身が選べます。
+          この声を倒すのではなく、どんな場面で現れ、どの応答が役に立つかを観察します。どのカードを使うかは、あなた自身が選べます。
         </p>
       </div>
 
@@ -143,7 +143,7 @@ function IntroPhase({
         onClick={onStart}
         className="w-full bg-zinc-200 hover:bg-zinc-100 text-zinc-900 font-semibold rounded-xl py-4 transition-colors"
       >
-        向き合う
+        観測を始める
       </button>
     </div>
   );
