@@ -1,8 +1,8 @@
-# Coping Deck Card List
+# コーピングカード一覧（Coping Deck）
 
 最終更新: 2026-05-10
 
-このドキュメントは、Coping Deck に入れられるカードの種類をできるだけ広く棚卸ししたリストです。既存の `SkillCard` 型に合わせ、アプローチは `CBT`、`DBT`、`ACT`、`BehavioralActivation`、`Mixed` に整理しています。
+このドキュメントは、Coping Deck に入れられる **コーピングカード** の種類をできるだけ広く棚卸ししたリストです。既存の `SkillCard` 型に合わせ、アプローチは `CBT`、`DBT`、`ACT`、`BehavioralActivation`、`Mixed` に整理しています。
 
 ## 前提
 
