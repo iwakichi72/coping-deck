@@ -1,116 +1,136 @@
-# Future Practice Arena - Design Document
+# Practice Arena - Design Document
 
-## Philosophy
+> **NOTE**: ファイル名は歴史的経緯で `future-practice-arena.md` ですが、アリーナは現在実装済みです。この文書はアリーナの**現行設計と再定義の方針**を記録します。
 
-The Practice Arena is NOT a game where you "defeat" emotions. The philosophy is:
+## 役割の再定義
 
-> Emotions are not enemies to be destroyed. They are signals to be heard, sensations to be given space, and patterns to be understood.
+練習アリーナは、感情や思考を「倒す」場所ではありません。また「仲間にして自分の味方にする」場所でもありません。カードを集めるための進行ゲートでもありません。
 
-The arena creates a structured practice environment where users can:
-1. **Create distance** from overwhelming thoughts and feelings
-2. **Delay impulses** by rehearsing pause strategies
-3. **Expand choices** by practicing multiple responses to a trigger
-4. **Convert to small steps** by finding concrete, tiny actions from abstract skill knowledge
+> アリーナの唯一の目的は、**敵のまま受け入れた状態で、実生活で試す小さな行動（Real World Quest）を一つ持って帰ること**。
 
-Virtual Enemies represent **cognitive and emotional patterns**, not external threats. Defeating them means: "I noticed the pattern, I created distance, I chose how to respond."
+「敵を受け入れる」とは、敵を消したり味方に変えたりすることではなく、**敵がそこにあると認めて、その上で自分の応答を選べる状態**にすること（ACT の受容に近い）。仮想敵は敵のまま残り続けます。
 
-## Core Types
+日常モードがメインで、アリーナはあくまで脇役の"素振りの場"です。アリーナをスキップしてもアプリは完結します。
 
-All types are defined in `src/domain/futureArenaTypes.ts`.
+### なぜ素振り場なのか
 
-### VirtualEnemy
+- 困っている瞬間は、新しいスキルを試す余裕がないことが多い。
+- 余裕のあるときに低リスクで反応を試す場所があると、現実の瞬間に選択肢が増える。
+- 「やってみたいけど何から始めればいいか分からない」が一番動けない状態なので、**今日やる5〜15分の小さな行動**まで降ろすことを必須にする。
 
-Represents a cognitive/emotional pattern the user is practicing against.
+### 「受け入れる」のナラティブの位置づけ
 
-```
-EnemyType:
-  inner-critic       → Self-blame, shame, harsh self-judgment
-  avoidance-pull     → Pull toward avoiding discomfort
-  catastrophizer     → Worst-case thinking spirals
-  freeze-response    → Overwhelm that stops action
-  emotional-flood    → Rapid escalation of emotion intensity
-  rumination-loop    → Repetitive, circular negative thinking
-```
+ナラティブは UI 演出として残してよい。ただし**機能の中心ではない**:
 
-Each VirtualEnemy has:
-- `attackLines`: The "voice" of the pattern (e.g., "どうせ無理だ" for inner-critic)
-- `triggeredEmotions`: Which EmotionTypes this pattern typically activates
-- `recommendedSkillCardIds`: Which preset SkillCards are most effective against it
-- `scenarioTags`: Contexts where this pattern appears
+- "倒す"、"仲間化"、"味方になる" は使わない。"理解する / 受け入れる / 距離を取る / 応答を選ぶ" を使う。
+- 「受容済み」は図鑑エントリーが更新されるという**装飾的な記録**であって、報酬ではない。
+- 受容が解除する機能（カード、シナリオ、能力など）は**置かない**。
+- 敵の名前は受容後も変わらない。「`acceptedName` は受け入れた後の名前」ではなく「**そのパターンが本来守ろうとしていた働き**」を指す（例: "全部ダメドラゴン" の `acceptedName` "現実チェッカー" は、ドラゴンが守人として担っていた機能の翻訳であって、新しいキャラ名ではない）。
 
-### PracticeScenario
-
-A structured situation where a VirtualEnemy appears.
+## アリーナで起きる流れ
 
 ```
-ScenarioType:
-  workplace     → Work environment triggers
-  social        → Interpersonal / relationship triggers
-  family        → Family dynamics
-  solo          → Alone, at home, internal triggers
-  daily-routine → Everyday tasks and transitions
+1. シナリオ選択（または「最近この感情がよく出る」からの提案）
+2. 仮想敵が"声"を発する（自動思考の外在化）
+3. 全コーピングカードから1枚選んで応答
+4. カードのステップを実行（テキストベース）
+5. 前後スコアを記録（任意）
+6. Real World Quest が提示される ← アリーナの本体
+7. ホームに Quest が引き継がれる
 ```
 
-A scenario presents: the situation description, the enemy that appears, available skill cards to use, and a real-world quest template if successfully navigated.
+5 までは練習。6〜7 が**現実への橋渡し**で、ここがアリーナが存在する理由。
 
-### RealWorldQuest
+## Real World Quest
 
-Generated from completing a PracticeScenario. A concrete, real-world action the user commits to doing today/this week.
+完了したアリーナセッションから生成される、**今日 / 今週やる具体的な小さな行動**。
 
-Example: "今日、報告書を5分だけ開く" (from BehavioralActivation + avoidance-pull scenario)
+### 要件
 
-## Connection to Existing Systems
+- **5〜15 分で完了する大きさ**まで分解する
+- **観察可能な行動**として書く（「気持ちを整える」ではなく「机の上を片付けて1ページ書き出す」）
+- **失敗しても OK** と明示する（やる/やらないを記録するだけ）
+- **期限は今日 or 今週中** に限定。それ以上先のものは作らない
 
-### SkillCard.futureArenaHooks
+### 生成ロジック
 
-Already defined on every preset card:
-- `usefulAgainst`: Which enemy types / patterns this card counters
-- `expectedEffects`: What cognitive/emotional shifts this card produces
-- `realWorldQuestHint`: Template for generating a RealWorldQuest
+各 `SkillCard.futureArenaHooks.realWorldQuestHint` をテンプレートとして使う。シナリオの文脈と組み合わせて自然文に落とす。
 
-### SkillUsageLog.optionalScenarioTag
+### 引き継ぎ
 
-When a log is created through an Arena scenario, this field captures the `PracticeScenario.id`, allowing future analytics to show which scenarios led to which outcomes.
+`RealWorldQuest` はホーム画面に表示され、達成すると `SkillUsageLog` に変換される（`optionalScenarioTag` でアリーナ起源を記録）。これで「アリーナ → 現実 → ログ」が一本の線になる。
 
-## Arena Flow (Not Implemented)
+## 仮想敵（VirtualEnemy）
+
+認知 / 感情パターンを擬人化した存在。詳細は [virtual-enemy-list.md](./virtual-enemy-list.md)。
+
+### 現行 6 種類
 
 ```
-ArenaPage
-  → Select ScenarioType (workplace / social / etc.)
-  → View scenario description
-  → VirtualEnemy "appears" with attack lines
-  → User selects a SkillCard to respond
-  → Card steps are shown as response
-  → After-scores captured
-  → RealWorldQuest offered
-  → QuestLog updated
+inner-critic   自己批判、羞恥、ラベリング
+avoidance      回避、先延ばし、フリーズ
+impulse        衝動、即時反応、怒りの爆発
+perfectionism  完璧主義、過剰基準、べき思考
+rumination     反芻、心配、後悔、未来予測
+comparison     他者比較、孤独、承認探し
 ```
 
-## Implementation Order for Next Phase
+各 VirtualEnemy が持つもの:
+- `attackLines`: パターンの"声"
+- `triggeredEmotions`: 関連する感情タイプ
+- `recommendedSkillCardIds`: 相性カード
+- `scenarioTags`: 登場文脈
 
-1. Create VirtualEnemy content data (at least 6 enemies, one per EnemyType)
-2. Create PracticeScenario content data (2-3 per ScenarioType = 10-15 scenarios)
-3. Build ArenaPage with scenario selection UI
-4. Build encounter flow (enemy attack → card selection → steps → after-scores)
-5. Build RealWorldQuest generation from `realWorldQuestHint` template
-6. Build QuestLogPage
-7. Connect completed quests back to UsageLog via `optionalScenarioTag`
-8. Add arena stats to HomePage
+**注**: 現行型に `unlocksCardIds` フィールドがあるが、これは Phase 7 で撤去する（[implementation-plan.md](./implementation-plan.md)）。
 
-## Content Guidelines for Arena
+## 図鑑（Dex）
 
-- Enemy attack lines must be recognizable and non-stigmatizing ("あの失敗のことが頭から離れない" not "お前はダメだ")
-- Victory is "I noticed and chose a response" not "I eliminated the feeling"
-- Real-world quests must be genuinely small (5-15 minutes max)
-- No scoring/points/rewards that could create unhealthy gamification
-- Scenarios should feel realistic, not dramatic
+練習したパターンの記録ページ。
 
-## Relationship to MVP
+### 役割の再定義
 
-The MVP (current implementation) already:
-- Includes all FutureArena type definitions
-- Populates `futureArenaHooks` on all 14 preset cards
-- Provides `optionalScenarioTag` field on SkillUsageLog
-- Has the storage layer ready for quest data
+| 廃止する要素 | 残す / 変える要素 |
+|---|---|
+| 未受容エンティティのシルエット隠し / タップ不可 | 全敵を最初から名前付きで表示。詳細も最初から閲覧可 |
+| 解放演出（「✨新しいカードが解放されました」） | 受容済みエントリーへの控えめなチップ表示 |
+| 「仲間化済み」「仲間にした回数」 | 「受容済み」「受け入れた回数」 |
+| 進行度ゲート | パターン解説（このパターンが本来守ろうとしている働き） |
 
-The Arena feature requires only additive changes — no MVP code needs to be modified.
+図鑑は「やり込み要素」ではなく「自分が向き合ったパターンの記録」。敵は受容しても敵のまま残る。
+
+## シナリオ（PracticeScenario）
+
+仮想敵が登場する具体的な状況。
+
+```
+workplace      職場の引き金
+social         対人 / 関係
+family         家族
+solo           一人のとき、内的引き金
+daily-routine  日常タスクと切り替え
+```
+
+シナリオは「劇的」ではなく「リアル」に。日常で実際に起きる小さな出来事に寄せる。
+
+## 日常モードとの境界
+
+| 境界 | 規則 |
+|---|---|
+| カードへのアクセス | アリーナ進行と無関係に全カード使える |
+| 使用ログ | アリーナ経由 / 直接使用の両方が同じログに入る（区別は `optionalScenarioTag` のみ）|
+| ホームへの影響 | アリーナが生成した Real World Quest はホームに表示される（唯一の連動点）|
+| 集計 | アリーナ統計を別建てにしない。記録ページの中で「練習由来」の小さなセクションとして扱う |
+
+## コンテンツガイドライン
+
+- 敵の"声"は罵倒ではなく、実際に頭に浮かびやすい自動思考にする（「お前はダメだ」ではなく「あの失敗のことが頭から離れない」）
+- セッションの完了条件は「気づいて応答を選び、敵がそこにあると認めた」であって「感情を消した / 敵を味方に変えた」ではない
+- Real World Quest は本当に小さく（5〜15分）
+- スコアリング、ポイント、レアリティは置かない
+- シナリオは劇的にしない
+
+## 安全レビュー
+
+- 自傷他害、依存、摂食障害、精神病症状、躁状態、重度の解離は通常敵として扱わず、**専門支援への導線**に振り向ける（[virtual-enemy-list.md](./virtual-enemy-list.md) 末尾参照）
+- 難易度の高いシナリオには「苦痛が強い場合は中止」の案内を置く
+- アリーナ自体に達成プレッシャーを置かない（ストリーク・連続記録を作らない）

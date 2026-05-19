@@ -4,6 +4,22 @@
 
 Calm, grounded, non-clinical. The aesthetic is a dark card-game environment — like carrying a deck of tools in your pocket. Not a hospital. Not a game either. Somewhere in between: purposeful, quiet, capable.
 
+## Mode Hierarchy
+
+アプリは二層構成（[requirements.md](./requirements.md) 参照）。デザイン上の扱いに差をつける。
+
+| モード | UI トーン | 視覚的扱い |
+|---|---|---|
+| 日常モード（ホーム / カード / 記録） | 即時性・低摩擦・最小ステップ | 主役。ホームを起動直後の入口とし、目立つ位置に気分タグや候補カードを置く |
+| 練習モード（練習） | 没入感はあってよいが、ゲーミフィケーション演出は控えめ | 副。タブ内に閉じ、ホーム導線からは "今日のクエスト" のみが顔を出す |
+
+### やらないこと
+
+- ポイント、レベル、ストリーク、レアリティ、ガチャ的演出
+- 「✨解放されました」のような達成バナー
+- カードロック / シルエット
+- 「連続X日達成」のような継続プレッシャー
+
 ## Color System
 
 ### Base (Zinc)

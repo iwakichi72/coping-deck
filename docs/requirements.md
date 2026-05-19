@@ -2,58 +2,121 @@
 
 ## Purpose
 
-Coping Deck is a local-first self-care support tool. It provides skill cards based on evidence-informed psychotherapy frameworks (CBT, DBT, ACT, Behavioral Activation) to help users practice coping strategies independently.
+Coping Deck は、CBT・DBT・ACT・行動活性化のコーピングカードを、**自分用に**気軽に引いて練習するためのローカルファースト・セルフケアツールです。
 
-**This is NOT a medical device.** It does not diagnose, treat, or replace professional care.
+**This is NOT a medical device.** 診断・治療・専門的支援の代替ではありません。
+
+## コンセプト
+
+「困ったときにいつでも引けるコーピングカードのデック」を本体とし、その横に「素振りの場」としての練習アリーナを置く、二層構成。
+
+### 二つのモード
+
+| モード | 役割 | 主な画面 |
+|---|---|---|
+| **日常モード** | 困った瞬間にカードを引いて、使って、記録する | ホーム / カード / 記録 |
+| **練習モード** | 認知や感情のパターンを擬人化した相手と"素振り"し、現実で試す小さな行動（Real World Quest）に橋渡しする | 練習（アリーナ + 図鑑） |
+
+日常モードがメインで、練習モードは任意。アリーナをやらなくてもアプリは成立する。
+
+### 設計原則（コンセプトの境界線）
+
+- **常時アクセス可能**: 全てのコーピングカードは最初から使える。進行度・実績によるカードロックは置かない。
+- **練習は橋渡し役**: アリーナのゴールは「敵を倒すこと」でも「図鑑を埋めること」でもなく、**現実で試す小さな行動を一つ持って帰ること**（Real World Quest）。
+- **ゲーミフィケーションは控えめ**: ポイント、レベル、ストリーク、レアリティのような「やめにくくする」要素は入れない。
+- **記録は装飾**: 図鑑は「練習したパターンの履歴」として残す。シルエットや解放演出は置かない。
+- **日常モードは練習モードに依存しない**: アリーナを一度も触らなくてもカード使用は完結する。
 
 ## Safety Requirements
 
-- Safety notice must appear on: HomePage, UseCardPage (rating step), GeneratorPage, CardDetailPage
-- No diagnostic language. Cards use supportive, educational framing only
-- Users in crisis must be directed to professional or emergency resources
-- No collection of personal data
+- セーフティ表示: ホーム / カード使用フロー（評価ステップ） / ジェネレーター / カード詳細 / 練習画面
+- 診断的な表現は使わない。カードは支援的・教育的なフレーミングのみ
+- 緊急性のあるユーザーは専門・緊急窓口に案内する
+- 個人データは収集しない（バックエンドなし）
 
-## MVP Scope
+## ナビゲーション（IA）
 
-### In Scope
-- 14 preset skill cards (CBT, DBT, ACT, Behavioral Activation)
-- Card library with filtering by therapy type, emotion, and difficulty
-- Card detail view with full content
-- Template-based card generator (no external APIs)
-- Multi-step skill usage flow with before/after scoring
-- Usage log with per-session records
-- Home page with stats (total cards, logs, avg effectiveness, top cards, recent logs)
-- Local-only storage via localStorage
+ボトムナビ 4タブ:
 
-### Out of Scope (MVP)
-- Practice Arena / Virtual Enemy system
-- Real-World Quests
-- User accounts or sync
-- External AI APIs
-- Reminders or notifications
-- Social / sharing features
-- Analytics or reporting beyond home stats
+```
+ホーム / カード / 練習 / 記録
+```
+
+| タブ | 内容 |
+|---|---|
+| ホーム | "今どう？" の入口。気分タグ→カード提案、進行中の Real World Quest、最近のログ1件 |
+| カード | カード一覧（検索・絞り込み）＋「新しく作る」（ジェネレーター統合） |
+| 練習 | アリーナ（シナリオ選択）+ 図鑑（タブ切替） |
+| 記録 | 使用ログ一覧、全体統計、Real World Quest の達成記録 |
+
+## Scope
+
+### In Scope（現行 + 直近の整理対象）
+
+**日常モード**
+- 14 プリセットコーピングカード（CBT / DBT / ACT / 行動活性化）
+- カード一覧の検索・絞り込み（療法タイプ / 感情 / 難易度）
+- カード詳細表示
+- テンプレートベースのカードジェネレーター（外部 API 不使用）
+- 多段ステップの使用フロー（前後スコア記録）
+- 使用ログ
+- ホームの "今どう？" 入口
+
+**練習モード**
+- 6 種類の仮想敵（認知・感情パターンの擬人化）
+- プリセットシナリオ
+- テキストアドベンチャー形式のバトル
+- 「敵を受け入れる」フェーズ（敵を消したり味方化したりしない。ACT 的な受容）
+- 図鑑（向き合ったパターンの記録、全敵を最初から閲覧可、シルエット隠しなし）
+- Real World Quest 生成 → 日常モードのログへ接続
+
+### Out of Scope
+
+- 外部 API / バックエンド / 認証
+- ユーザーアカウント・同期
+- カード解放制、進行度ロック、ガチャ要素
+- ポイント、レベル、ストリーク、レアリティ表示
+- リマインダー、通知、プッシュ
+- ソーシャル機能、シェア
+- ホーム画面の集計以上の分析
 
 ## Tech Stack
 
 - Vite 5 + React 18 + TypeScript 5
-- Tailwind CSS 3 (dark theme)
+- Tailwind CSS 3（ダークテーマ）
 - React Router v6
-- uuid for ID generation
-- localStorage for all persistence (no backend)
+- uuid（ID 生成）
+- localStorage（永続化はすべてここ。バックエンドなし）
 
 ## Data Types
 
-- `SkillCard`: preset and user-generated cards with all metadata
-- `SkillUsageLog`: per-session records including before/after scores, work text, effectiveness/ease ratings
-- `FutureArenaHooks`: stub metadata on SkillCard for future arena integration
+- `SkillCard`: プリセット / ユーザー生成カードのメタデータ
+- `SkillUsageLog`: 前後スコア、ワークテキスト、効果・実行しやすさ評価
+- `VirtualEnemy` / `PracticeScenario`: 練習モードのコンテンツ
+- `BattleSession`: 進行中のアリーナ状態
+- `DexEntry`: 図鑑エントリー（履歴記録）
+- `RealWorldQuest`: アリーナから生成される実生活アクション
+- `FutureArenaHooks` on `SkillCard`: 相性・期待効果・クエストテンプレート
 
-## Therapy Framework Coverage
+### Storage Keys
+
+```
+coping_deck_skill_cards       ユーザー生成カード（プリセット以外）
+coping_deck_usage_logs        カード使用ログ
+coping_deck_battle_sessions   アリーナ進行
+coping_deck_dex_entries       図鑑エントリー（受容履歴）
+coping_deck_quests            Real World Quest
+coping_deck_version           マイグレーション用バージョン番号
+```
+
+廃止済み: `coping_deck_unlocked_cards`（Phase 7-B でカード解放制を撤去）
+
+## 療法フレームワーク対応
 
 | Type | Label | Focus |
 |------|-------|-------|
-| CBT | CBT | Cognitive restructuring, evidence checking |
-| DBT | DBT | Distress tolerance, emotion regulation, impulse control |
-| ACT | ACT | Defusion, acceptance, values-based action |
-| BehavioralActivation | 行動活性化 | Activity scheduling, minimal action, momentum |
-| Mixed | Mixed | Auto-selected based on target emotions |
+| CBT | CBT | 認知再構成、証拠チェック |
+| DBT | DBT | 苦痛耐性、感情調整、衝動コントロール |
+| ACT | ACT | 脱フュージョン、受容、価値ベース行動 |
+| BehavioralActivation | 行動活性化 | 活動計画、最小行動、勢いづけ |
+| Mixed | Mixed | 対象感情に応じて自動選択 |
