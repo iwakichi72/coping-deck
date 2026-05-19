@@ -4,7 +4,7 @@ export const presetEnemies: VirtualEnemy[] = [
   {
     id: 'enemy-001',
     name: '全部ダメドラゴン',
-    befriendedName: '現実チェッカー',
+    acceptedName: '現実チェッカー',
     enemyType: 'inner-critic',
     theme: '全か無かの思考',
     defenseStory:
@@ -20,12 +20,11 @@ export const presetEnemies: VirtualEnemy[] = [
     scenarioTags: ['仕事', '失敗', '自己批判'],
     silhouetteEmoji: '🐉',
     revealedEmoji: '🔍',
-    unlocksCardIds: ['preset-002', 'preset-003'],
   },
   {
     id: 'enemy-002',
     name: '回避の霧',
-    befriendedName: '休息の精霊',
+    acceptedName: '休息の精霊',
     enemyType: 'avoidance',
     theme: '回避と先延ばし',
     defenseStory:
@@ -41,12 +40,11 @@ export const presetEnemies: VirtualEnemy[] = [
     scenarioTags: ['行動', '先延ばし', '無気力'],
     silhouetteEmoji: '🌫️',
     revealedEmoji: '🌿',
-    unlocksCardIds: ['preset-009', 'preset-013'],
   },
   {
     id: 'enemy-003',
     name: '衝動の波',
-    befriendedName: '行動の波',
+    acceptedName: '行動の波',
     enemyType: 'impulse',
     theme: '衝動と感情的反応',
     defenseStory:
@@ -62,12 +60,11 @@ export const presetEnemies: VirtualEnemy[] = [
     scenarioTags: ['怒り', '衝動', '感情調整'],
     silhouetteEmoji: '🌊',
     revealedEmoji: '⚡',
-    unlocksCardIds: ['preset-006', 'preset-007'],
   },
   {
     id: 'enemy-004',
     name: '完璧主義の鎧',
-    befriendedName: '基準の守人',
+    acceptedName: '基準の守人',
     enemyType: 'perfectionism',
     theme: '完璧主義と過剰な基準',
     defenseStory:
@@ -83,12 +80,11 @@ export const presetEnemies: VirtualEnemy[] = [
     scenarioTags: ['完璧主義', '基準', '提出'],
     silhouetteEmoji: '🛡️',
     revealedEmoji: '⚖️',
-    unlocksCardIds: ['preset-004', 'preset-010'],
   },
   {
     id: 'enemy-005',
     name: '反芻ループ',
-    befriendedName: '記憶の蔵書家',
+    acceptedName: '記憶の蔵書家',
     enemyType: 'rumination',
     theme: '反芻思考と過去の後悔',
     defenseStory:
@@ -104,12 +100,11 @@ export const presetEnemies: VirtualEnemy[] = [
     scenarioTags: ['反芻', '過去', '後悔'],
     silhouetteEmoji: '🔄',
     revealedEmoji: '📚',
-    unlocksCardIds: ['preset-008', 'preset-011'],
   },
   {
     id: 'enemy-006',
     name: '比較の鏡',
-    befriendedName: '成長の観察者',
+    acceptedName: '成長の観察者',
     enemyType: 'comparison',
     theme: '他者比較と自己評価',
     defenseStory:
@@ -125,7 +120,6 @@ export const presetEnemies: VirtualEnemy[] = [
     scenarioTags: ['比較', 'SNS', '孤独'],
     silhouetteEmoji: '🪞',
     revealedEmoji: '🌱',
-    unlocksCardIds: ['preset-014', 'preset-010'],
   },
 ];
 

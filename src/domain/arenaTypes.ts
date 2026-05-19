@@ -9,7 +9,7 @@ export type EnemyType =
 export interface VirtualEnemy {
   id: string;
   name: string;
-  befriendedName: string;
+  acceptedName: string;
   enemyType: EnemyType;
   theme: string;
   defenseStory: string;
@@ -19,7 +19,6 @@ export interface VirtualEnemy {
   scenarioTags: string[];
   silhouetteEmoji: string;
   revealedEmoji: string;
-  unlocksCardIds: string[];
 }
 
 export interface PracticeScenario {
@@ -74,8 +73,8 @@ export interface DexEntry {
   firstEncounteredAt: string;
   lastEncounteredAt: string;
   encounterCount: number;
-  befriendCount: number;
-  isBefriended: boolean;
+  acceptCount: number;
+  isAccepted: boolean;
   playerInsights: string[];
   effectiveCardIds: string[];
   realWorldQuestsCompleted: string[];

@@ -87,7 +87,7 @@ export function getNextAttackLine(enemy: VirtualEnemy, turnNumber: number): stri
 export function generateRealWorldQuest(template: string, enemy: VirtualEnemy): string {
   return template
     .replace('{enemyName}', enemy.name)
-    .replace('{befriendedName}', enemy.befriendedName);
+    .replace('{acceptedName}', enemy.acceptedName);
 }
 
 export function updateDexEntry(
@@ -119,8 +119,8 @@ export function updateDexEntry(
     firstEncounteredAt: existing?.firstEncounteredAt ?? now,
     lastEncounteredAt: now,
     encounterCount: (existing?.encounterCount ?? 0) + 1,
-    befriendCount: (existing?.befriendCount ?? 0) + (session.accepted ? 1 : 0),
-    isBefriended: existing?.isBefriended || session.accepted,
+    acceptCount: (existing?.acceptCount ?? 0) + (session.accepted ? 1 : 0),
+    isAccepted: existing?.isAccepted || session.accepted,
     playerInsights: newInsights,
     effectiveCardIds: newEffectiveCardIds,
     realWorldQuestsCompleted: newQuestsCompleted,
