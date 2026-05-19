@@ -169,30 +169,6 @@ export function HomePage() {
           </section>
         )}
 
-        {/* Quick Nav */}
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            onClick={() => navigate('/library')}
-            className="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl p-3 text-left transition-colors"
-          >
-            <div className="text-lg mb-1">📚</div>
-            <div className="text-zinc-200 font-medium text-xs">カード</div>
-          </button>
-          <button
-            onClick={() => navigate('/generator')}
-            className="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl p-3 text-left transition-colors"
-          >
-            <div className="text-lg mb-1">✨</div>
-            <div className="text-zinc-200 font-medium text-xs">カード生成</div>
-          </button>
-          <button
-            onClick={() => navigate('/arena')}
-            className="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl p-3 text-left transition-colors"
-          >
-            <div className="text-lg mb-1">🎯</div>
-            <div className="text-zinc-200 font-medium text-xs">練習</div>
-          </button>
-        </div>
       </div>
     </div>
   );

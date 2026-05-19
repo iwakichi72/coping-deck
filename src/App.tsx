@@ -31,29 +31,22 @@ function BottomNav() {
           to="/library"
           className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
         >
-          <span className="text-lg">📚</span>
-          ライブラリ
+          <span className="text-lg">🃏</span>
+          カード
         </NavLink>
         <NavLink
-          to="/generator"
+          to="/arena"
           className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
         >
-          <span className="text-lg">✨</span>
-          生成
+          <span className="text-lg">🎯</span>
+          練習
         </NavLink>
         <NavLink
           to="/log"
           className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
         >
           <span className="text-lg">📋</span>
-          ログ
-        </NavLink>
-        <NavLink
-          to="/arena"
-          className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
-        >
-          <span className="text-lg">⚔️</span>
-          アリーナ
+          記録
         </NavLink>
       </div>
     </nav>

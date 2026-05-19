@@ -47,9 +47,17 @@ export function LibraryPage() {
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
       <div className="max-w-lg mx-auto px-4 pt-8 space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-zinc-100">ライブラリ</h1>
-          <span className="text-sm text-zinc-500">{filtered.length}件</span>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-zinc-100 tracking-tight">カード</h1>
+            <p className="text-zinc-500 text-xs mt-0.5">{filtered.length}件</p>
+          </div>
+          <button
+            onClick={() => navigate('/generator')}
+            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-500 hover:text-zinc-100 transition-colors"
+          >
+            + 新しく作る
+          </button>
         </div>
 
         {/* Filters */}
