@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { presetScenarios } from '../data/presetScenarios';
 import { presetEnemies } from '../data/presetEnemies';
 import { getDexEntries } from '../storage/arenaStorage';
+import { getPendingQuests, updateQuestStatus } from '../storage/questStorage';
 import type { DexEntry } from '../domain/arenaTypes';
+import type { RealWorldQuest } from '../domain/questTypes';
 
 const ARENA_INTRO_SEEN_KEY = 'coping_deck_arena_intro_seen';
 
@@ -27,14 +29,14 @@ function getResearchStats(entries: DexEntry[]) {
     const entry = entries.find(item => item.enemyId === enemy.id);
     return (entry?.encounterCount ?? 0) > 0;
   }).length;
-  const befriended = presetEnemies.filter(enemy => {
+  const accepted = presetEnemies.filter(enemy => {
     const entry = entries.find(item => item.enemyId === enemy.id);
-    return entry?.isBefriended ?? false;
+    return entry?.isAccepted ?? false;
   }).length;
 
   return {
     observed,
-    befriended,
+    accepted,
     unobserved: presetEnemies.length - observed,
   };
 }
@@ -105,10 +107,12 @@ export function ArenaPage() {
   const navigate = useNavigate();
   const [showIntro, setShowIntro] = useState(false);
   const [dexEntries, setDexEntries] = useState<DexEntry[]>([]);
+  const [pendingQuests, setPendingQuests] = useState<RealWorldQuest[]>([]);
 
   useEffect(() => {
     setShowIntro(localStorage.getItem(ARENA_INTRO_SEEN_KEY) !== 'true');
     setDexEntries(getDexEntries());
+    setPendingQuests(getPendingQuests());
   }, []);
 
   const researchStats = getResearchStats(dexEntries);
@@ -116,6 +120,11 @@ export function ArenaPage() {
   function handleStartResearch() {
     localStorage.setItem(ARENA_INTRO_SEEN_KEY, 'true');
     setShowIntro(false);
+  }
+
+  function handleQuestAction(id: string, status: 'done' | 'skipped') {
+    updateQuestStatus(id, status);
+    setPendingQuests(getPendingQuests());
   }
 
   if (showIntro) {
@@ -153,8 +162,8 @@ export function ArenaPage() {
               <div className="text-xs text-zinc-500 mt-0.5">観測済み</div>
             </div>
             <div className="bg-zinc-800/70 rounded-lg p-3 text-center">
-              <div className="text-xl font-bold text-zinc-100">{researchStats.befriended}</div>
-              <div className="text-xs text-zinc-500 mt-0.5">仲間化済み</div>
+              <div className="text-xl font-bold text-zinc-100">{researchStats.accepted}</div>
+              <div className="text-xs text-zinc-500 mt-0.5">受容済み</div>
             </div>
             <div className="bg-zinc-800/70 rounded-lg p-3 text-center">
               <div className="text-xl font-bold text-zinc-100">{researchStats.unobserved}</div>
@@ -170,12 +179,53 @@ export function ArenaPage() {
               <span className="text-xl">📖</span>
               <div className="text-left">
                 <div className="text-zinc-200 font-semibold text-sm">図鑑を見る</div>
-                <div className="text-zinc-500 text-xs">出会った防衛機制の記録</div>
+                <div className="text-zinc-500 text-xs">向き合ったパターンの記録</div>
               </div>
             </div>
             <span className="text-zinc-600 text-lg">›</span>
           </button>
         </div>
+
+        {/* Pending quests */}
+        {pendingQuests.length > 0 && (
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+            <div>
+              <h2 className="text-zinc-200 font-semibold text-sm">進行中のクエスト</h2>
+              <p className="text-zinc-500 text-xs mt-0.5">
+                アリーナで受け入れたあとに持ち帰った、現実で試す小さな行動
+              </p>
+            </div>
+            <div className="space-y-2">
+              {pendingQuests.slice(0, 5).map(quest => (
+                <div
+                  key={quest.id}
+                  className="bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-3 space-y-2"
+                >
+                  <p className="text-zinc-200 text-sm leading-relaxed">{quest.text}</p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleQuestAction(quest.id, 'done')}
+                      className="text-xs font-medium text-zinc-200 bg-zinc-700 hover:bg-zinc-600 rounded-lg px-3 py-1.5 transition-colors"
+                    >
+                      できた
+                    </button>
+                    <button
+                      onClick={() => handleQuestAction(quest.id, 'skipped')}
+                      className="text-xs font-medium text-zinc-400 border border-zinc-700 hover:border-zinc-500 rounded-lg px-3 py-1.5 transition-colors"
+                    >
+                      見送る
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {pendingQuests.length > 5 && (
+                <p className="text-zinc-600 text-xs">
+                  他 {pendingQuests.length - 5} 件
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Scenario list */}
         <div>

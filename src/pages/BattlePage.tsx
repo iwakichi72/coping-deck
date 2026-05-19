@@ -5,15 +5,15 @@ import { SafetyNotice } from '../components/SafetyNotice';
 import { CardBadge } from '../components/CardBadge';
 import { getScenarioById } from '../data/presetScenarios';
 import { getEnemyById } from '../data/presetEnemies';
-import { getCards, getCardById } from '../storage/skillCardStorage';
+import { getCards } from '../storage/skillCardStorage';
 import { saveSession, getDexEntry } from '../storage/arenaStorage';
 import { saveDexEntry } from '../storage/arenaStorage';
+import { saveQuest } from '../storage/questStorage';
 import { applyCardToBattle, generateRealWorldQuest, updateDexEntry, getNextAttackLine, getCardResonance } from '../domain/arenaEngine';
 import type { BattleSession, BattlePhase, CardResonance } from '../domain/arenaTypes';
 import type { SkillCard } from '../domain/skillCardTypes';
 import type { PracticeScenario } from '../domain/arenaTypes';
 import type { VirtualEnemy } from '../domain/arenaTypes';
-import { isUnlocked, unlockCards } from '../storage/unlockStorage';
 
 // Influence bar component
 function InfluenceBar({ current, max }: { current: number; max: number }) {
@@ -380,13 +380,11 @@ function AcceptancePhase({
 function CompletePhase({
   session,
   enemy,
-  newlyUnlockedCards,
   onGoDex,
   onGoHome,
 }: {
   session: BattleSession;
   enemy: VirtualEnemy;
-  newlyUnlockedCards: SkillCard[];
   onGoDex: () => void;
   onGoHome: () => void;
 }) {
@@ -399,32 +397,26 @@ function CompletePhase({
         </div>
         <div className="text-zinc-200 font-semibold">
           {session.accepted
-            ? `${enemy.name} が仲間になった`
+            ? `${enemy.name} を受け入れた`
             : '今日はここまで。また向き合えるときに。'}
         </div>
         {session.accepted && (
-          <div className="text-zinc-400 text-sm">仲間名: {enemy.befriendedName}</div>
+          <div className="text-zinc-400 text-sm">
+            守ろうとしていた働き: {enemy.acceptedName}
+          </div>
         )}
       </div>
 
-      {/* Newly unlocked cards notification */}
-      {session.accepted && newlyUnlockedCards.length > 0 && (
-        <div className="bg-zinc-800 rounded-xl p-4 mt-4">
-          <p className="text-sm text-zinc-400 mb-2">✨ 新しいカードが解放されました</p>
-          {newlyUnlockedCards.map(card => (
-            <div key={card.id} className="text-zinc-200 text-sm">🃏 {card.title}</div>
-          ))}
-        </div>
-      )}
-
       {/* Real world quest */}
-      {session.realWorldQuest && (
+      {session.accepted && session.realWorldQuest && (
         <div className="bg-zinc-900 border border-zinc-700 rounded-xl p-4 space-y-2">
           <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-            現実クエスト
+            現実クエスト（進行中として保存しました）
           </div>
           <p className="text-zinc-300 text-sm leading-relaxed">{session.realWorldQuest}</p>
-          <p className="text-zinc-600 text-xs">できたときに、また戻ってきてください。</p>
+          <p className="text-zinc-600 text-xs">
+            できたとき・見送ったときに、アリーナの「進行中のクエスト」から記録できます。
+          </p>
         </div>
       )}
 
@@ -465,11 +457,8 @@ export function BattlePage() {
   const enemy = scenario ? getEnemyById(scenario.enemyId) : undefined;
   const allCards = getCards();
 
-  // Only show cards that are unlocked (or non-preset generator cards)
   const availableCards = enemy
-    ? allCards
-      .filter(card => isUnlocked(card.id))
-      .sort((a, b) => {
+    ? [...allCards].sort((a, b) => {
         const resonanceDiff =
           RESONANCE_WEIGHT[getCardResonance(a, enemy)] -
           RESONANCE_WEIGHT[getCardResonance(b, enemy)];
@@ -480,7 +469,6 @@ export function BattlePage() {
 
   const [session, setSession] = useState<BattleSession | null>(null);
   const [phase, setPhase] = useState<BattlePhase>('intro');
-  const [newlyUnlockedCards, setNewlyUnlockedCards] = useState<SkillCard[]>([]);
 
   // Create session on mount
   useEffect(() => {
@@ -566,20 +554,23 @@ export function BattlePage() {
     setPhase('complete');
     saveSession(updated);
 
-    // Unlock cards associated with this enemy
-    const toUnlock = enemy.unlocksCardIds;
-    unlockCards(toUnlock);
-
-    // Resolve the newly unlocked card objects for display
-    const unlocked = toUnlock
-      .map(id => getCardById(id))
-      .filter((c): c is SkillCard => c !== undefined);
-    setNewlyUnlockedCards(unlocked);
-
     // Update dex
     const existing = getDexEntry(enemy.id);
     const newEntry = updateDexEntry(existing, updated, enemy);
     saveDexEntry(newEntry);
+
+    // Real World Quest を進行中として保存
+    if (updated.realWorldQuest) {
+      saveQuest({
+        id: uuidv4(),
+        text: updated.realWorldQuest,
+        enemyId: enemy.id,
+        scenarioId: scenario!.id,
+        battleSessionId: updated.id,
+        createdAt: now,
+        status: 'pending',
+      });
+    }
   }
 
   function handleNotYet() {
@@ -653,7 +644,6 @@ export function BattlePage() {
           <CompletePhase
             session={session}
             enemy={enemy}
-            newlyUnlockedCards={newlyUnlockedCards}
             onGoDex={() => navigate('/arena/dex')}
             onGoHome={() => navigate('/')}
           />
