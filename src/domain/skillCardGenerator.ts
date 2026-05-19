@@ -707,7 +707,7 @@ export function generateSkillCards(input: GeneratorInput): SkillCard[] {
       example: interpolate(template.exampleTemplate, theme, primaryEmotion),
       caution: template.caution,
       practiceHints: template.practiceHints,
-      futureArenaHooks: {
+      futureDojoHooks: {
         usefulAgainst: targetEmotions.map(e => String(e)),
         expectedEffects: [`${primaryEmotion}を和らげる`],
         realWorldQuestHint: `${theme || 'この状況'}で${template.titleVariants[0]}を試す`,

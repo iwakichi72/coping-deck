@@ -24,7 +24,13 @@ export const presetSkillCards: SkillCard[] = [
       '感情が落ち着いているときに練習しておくと、使いやすくなる',
       '紙に書くと効果的',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      '実際は起きていない',
+      '前にも乗り切った',
+      '根拠が薄い気がした',
+      '証拠を集める途中でしんどくなった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['全部ダメ思考', '破局的思考', '自責'],
       expectedEffects: ['clarityを上げる', 'selfCriticismを下げる'],
       realWorldQuestHint: '問題の一部だけを確認する',
@@ -54,7 +60,13 @@ export const presetSkillCards: SkillCard[] = [
       '「友人がミスをしたとき、『全部お前のせいだ』とは言わない。『次にどうするか考えよう』と言うはずだ」',
     caution: '自分へのやさしさを強制しない。気づきを促すだけで十分',
     practiceHints: ['具体的な友人を思い浮かべると効果的', '書いた言葉を声に出して読む'],
-    futureArenaHooks: {
+    quickResponses: [
+      '友人なら責めない',
+      '次どうするか一緒に考える',
+      '同じことを自分にも言ってみた',
+      '自分には届きにくい',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['自責', '自己批判'],
       expectedEffects: ['selfCompassionを上げる'],
       realWorldQuestHint: '自分への一言メモを残す',
@@ -84,7 +96,13 @@ export const presetSkillCards: SkillCard[] = [
       '「上司が返信しなかった（事実）→ 自分が嫌われている（解釈）→ 別の解釈：多忙で後回しにしているかもしれない」',
     caution: '解釈が悪いわけではない。気づくことが目的',
     practiceHints: ['スマホのメモアプリでも使える', '怒りや不安が強いときほど効果的'],
-    futureArenaHooks: {
+    quickResponses: [
+      '事実だけだと小さく見える',
+      '解釈が大きく膨らんでいた',
+      '別の解釈もありえる',
+      '分けるのが難しかった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['被害的思考', '過度な解釈'],
       expectedEffects: ['clarityを上げる'],
       realWorldQuestHint: '今日一つの出来事を事実と解釈に分けて書く',
@@ -113,7 +131,13 @@ export const presetSkillCards: SkillCard[] = [
       '「プレゼンで詰まった→失敗（100%）という判断。でも質疑応答はうまくいった→60%くらいかも」',
     caution: '無理に前向きにしようとしない。現実的な評価が目的',
     practiceHints: ['数字を使うと考えやすい', '過去の似た場面を参考にする'],
-    futureArenaHooks: {
+    quickResponses: [
+      '60%くらいだった',
+      '成功した部分もある',
+      '全部失敗ではない',
+      'やっぱり0か100に戻りそう',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['完璧主義思考', '全か無か思考'],
       expectedEffects: ['clarityを上げる', '完璧主義プレッシャーを下げる'],
       realWorldQuestHint: '今日の出来を10段階で評価してみる',
@@ -143,7 +167,13 @@ export const presetSkillCards: SkillCard[] = [
       '「批判メッセージへの即返信衝動→90秒タイマー→タイマー後に文章を見直し、落ち着いた返信に変えた」',
     caution: '危機的な緊急事態（火事など）には使わない',
     practiceHints: ['スマホのタイマーを使うと実践しやすい', '深呼吸と組み合わせると効果的'],
-    futureArenaHooks: {
+    quickResponses: [
+      '待ったら少し落ち着いた',
+      '衝動が少し引いた',
+      '90秒過ぎても気持ちは残っている',
+      '待つのがしんどかった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['即レス衝動', '怒り', '焦り'],
       expectedEffects: ['impulsivityを下げる', 'actionReadinessを整える'],
       realWorldQuestHint: '送信前に下書き保存する',
@@ -173,7 +203,13 @@ export const presetSkillCards: SkillCard[] = [
       '「怒りを込めたメール→下書き保存→翌朝読み返し→トーンを落ち着けた文章に修正」',
     caution: '下書きは自分のためのもの。見せる義務はない',
     practiceHints: ['メモアプリやメールの下書き機能を使う', '30分〜1日置くと効果的'],
-    futureArenaHooks: {
+    quickResponses: [
+      '読み直して印象が変わった',
+      '書くだけで少し収まった',
+      '結局送らなかった',
+      '我慢できず送ってしまった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['即レス衝動', '怒り表現'],
       expectedEffects: ['impulsivityを下げる'],
       realWorldQuestHint: '次の感情的な返信を下書き保存する',
@@ -203,7 +239,13 @@ export const presetSkillCards: SkillCard[] = [
       '「議論中にどんどん興奮してきた→席を外してトイレで冷水で顔を洗う→少し落ち着いて戻れた」',
     caution: '逃げではなく、感情に対処するための意図的な行動',
     practiceHints: ['冷たい水が一番効果的', '場所を変えることも有効'],
-    futureArenaHooks: {
+    quickResponses: [
+      '冷水で体感が変わった',
+      '場所を変えたら頭が動いた',
+      '呼吸を意識できた',
+      '興奮はなかなか引かなかった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['感情の高ぶり', '怒り'],
       expectedEffects: ['感情強度を下げる'],
       realWorldQuestHint: '感情が高ぶったら冷水を使う',
@@ -236,7 +278,13 @@ export const presetSkillCards: SkillCard[] = [
       '15分タイマーを使う',
       'コントロールできるものが見つからないときは、呼吸に集中する',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      'コントロールできるものが見つかった',
+      '15分集中できた',
+      '今ここに戻れた',
+      '結局未来の不安に戻った',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['将来不安', '過去後悔'],
       expectedEffects: ['focusを上げる', '不安を下げる'],
       realWorldQuestHint: '今できることを1つ選んで15分取り組む',
@@ -269,7 +317,13 @@ export const presetSkillCards: SkillCard[] = [
       '感情に名前をつけることで距離が生まれる',
       '小さな場面で練習するのがおすすめ',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      '感情を連れたまま動けた',
+      '消そうとしなくてよかった',
+      '感情に名前をつけられた',
+      '強すぎて動けなかった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['回避', '不安', '完璧主義'],
       expectedEffects: ['avoidanceを下げる', 'actionReadinessを上げる'],
       realWorldQuestHint: '不安を消さずに1分だけ着手する',
@@ -302,7 +356,13 @@ export const presetSkillCards: SkillCard[] = [
       '「考えを持っている」という言い換えだけで大きく変わる',
       '繰り返し練習で感覚がつかめる',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      '考えと自分は別だった',
+      'ただの考えだと気づいた',
+      '観察に切り替えられた',
+      '一体化したままだった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['自己批判', '反芻思考'],
       expectedEffects: ['思考との距離を取る', '観察力を高める'],
       realWorldQuestHint: '今日の否定的な考えを観察者視点で書く',
@@ -335,7 +395,13 @@ export const presetSkillCards: SkillCard[] = [
       '価値観は答えではなく、方向性',
       '無気力が深い場合は医療機関への相談も検討する',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      '大切なものを思い出した',
+      '方向が少し見えた',
+      '小さく動けた',
+      '価値観が出てこなかった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['無気力', '方向喪失'],
       expectedEffects: ['動機付けを高める', '価値との一致感を高める'],
       realWorldQuestHint: '価値観に沿った5分の行動をする',
@@ -365,7 +431,13 @@ export const presetSkillCards: SkillCard[] = [
       '「報告書を1週間回避→5分タイマー→開いて1行書いた→結局30分続けられた」',
     caution: '5分以上やれても、やれなくても正解。着手が目的',
     practiceHints: ['ファイルを開くだけでも着手とみなす', '完成させようとしない'],
-    futureArenaHooks: {
+    quickResponses: [
+      '開いただけで進んだ感じがある',
+      '結局5分以上できた',
+      '5分で止めた、それでいい',
+      '開くこと自体できなかった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['先延ばし', '無気力', '回避'],
       expectedEffects: ['avoidanceを下げる', 'actionReadinessを上げる'],
       realWorldQuestHint: '対象ファイルや作業画面を5分だけ開く',
@@ -398,7 +470,13 @@ export const presetSkillCards: SkillCard[] = [
       '「これ以上小さくできない」が見つかるまで分解する',
       '進捗が見えると続けやすい',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      '分解したら動けた',
+      '1ステップだけ完了',
+      '次のステップも見えた',
+      '分解しても重かった',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['圧倒感', '先延ばし'],
       expectedEffects: ['タスク開始の敷居を下げる', '自己効力感を上げる'],
       realWorldQuestHint: '最小ステップを1つだけ実行する',
@@ -430,7 +508,13 @@ export const presetSkillCards: SkillCard[] = [
       '好きな音楽を聴く、外に出るなど、ハードルの低いものを選ぶ',
       '結果を期待しすぎない',
     ],
-    futureArenaHooks: {
+    quickResponses: [
+      '気分が少し上がった',
+      '変わらなかったけど動けた',
+      'やってみてよかった',
+      'やっても気分は重いまま',
+    ],
+    futureDojoHooks: {
       usefulAgainst: ['落ち込み', '無気力'],
       expectedEffects: ['気分を少し上げる', '行動ループを回す'],
       realWorldQuestHint: '回復行動を10分試して気分を再評価する',

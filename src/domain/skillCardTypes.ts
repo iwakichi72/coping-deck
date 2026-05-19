@@ -4,7 +4,7 @@ export type EmotionType = '不安' | '怒り' | '落ち込み' | '自責' | '焦
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
-export interface FutureArenaHooks {
+export interface FutureDojoHooks {
   recommendedEnemyTypes?: string[];
   usefulAgainst?: string[];
   expectedEffects?: string[];
@@ -25,7 +25,8 @@ export interface SkillCard {
   example: string;
   caution: string;
   practiceHints: string[];
-  futureArenaHooks: FutureArenaHooks;
+  quickResponses?: string[];
+  futureDojoHooks: FutureDojoHooks;
   isPreset: boolean;
   createdAt: string;
   updatedAt: string;
