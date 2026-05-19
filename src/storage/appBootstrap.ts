@@ -2,14 +2,15 @@ import { presetSkillCards } from '../data/presetSkillCards';
 import { getCards, saveCards } from './skillCardStorage';
 
 const VERSION_KEY = 'coping_deck_version';
-const CURRENT_VERSION = '4';
+const CURRENT_VERSION = '8';
+const KNOWN_VERSIONS = new Set(['2', '3', '4', '5', '6', '7', '8']);
 
 function runMigration(): void {
   const stored = localStorage.getItem(VERSION_KEY);
   if (stored === CURRENT_VERSION) return;
 
   // 初回 or v1 以前: ユーザーデータも含めて全消去（旧スキーマ）
-  if (stored !== '2' && stored !== '3' && stored !== '4') {
+  if (stored === null || !KNOWN_VERSIONS.has(stored)) {
     localStorage.removeItem('coping_deck_skill_cards');
     localStorage.removeItem('coping_deck_usage_logs');
   }
@@ -18,12 +19,21 @@ function runMigration(): void {
   localStorage.removeItem('coping_deck_unlocked_cards');
 
   // v4: 「仲間化 → 受容」へのフィールド改名 — battle_sessions と dex_entries を再作成
-  if (stored !== '4') {
+  const postV4Versions = new Set(['4', '5', '6', '7', '8']);
+  if (stored === null || !postV4Versions.has(stored)) {
     localStorage.removeItem('coping_deck_battle_sessions');
     localStorage.removeItem('coping_deck_dex_entries');
   }
 
+  // v5+: プリセット拡張 / 更新があるたびに、プリセットだけ最新へ置き換える（ユーザー生成カードは保持）
+  refreshPresets();
+
   localStorage.setItem(VERSION_KEY, CURRENT_VERSION);
+}
+
+function refreshPresets(): void {
+  const userCards = getCards().filter(c => !c.isPreset);
+  saveCards([...presetSkillCards, ...userCards]);
 }
 
 export function bootstrapApplication(): void {
