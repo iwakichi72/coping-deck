@@ -28,6 +28,12 @@ export function getSessionById(id: string): BattleSession | undefined {
   return getSessions().find(s => s.id === id);
 }
 
+export function getSessionsForEnemy(enemyId: string): BattleSession[] {
+  return getSessions()
+    .filter(s => s.enemyId === enemyId && s.completedAt !== undefined)
+    .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
+}
+
 export function getDexEntries(): DexEntry[] {
   try {
     const raw = localStorage.getItem(DEX_KEY);

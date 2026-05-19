@@ -52,3 +52,7 @@ export function getPendingQuests(): RealWorldQuest[] {
     .filter(q => q.status === 'pending')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+
+export function getQuestBySessionId(sessionId: string): RealWorldQuest | undefined {
+  return getQuests().find(q => q.battleSessionId === sessionId);
+}
