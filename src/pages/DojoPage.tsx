@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { presetScenarios } from '../data/presetScenarios';
 import { presetEnemies } from '../data/presetEnemies';
-import { getDexEntries } from '../storage/arenaStorage';
+import { getDexEntries } from '../storage/dojoStorage';
 import { getPendingQuests, updateQuestStatus } from '../storage/questStorage';
-import type { DexEntry } from '../domain/arenaTypes';
+import type { DexEntry } from '../domain/dojoTypes';
 import type { RealWorldQuest } from '../domain/questTypes';
 
-const ARENA_INTRO_SEEN_KEY = 'coping_deck_arena_intro_seen';
+const DOJO_INTRO_SEEN_KEY = 'coping_deck_dojo_intro_seen';
+const LEGACY_DOJO_INTRO_SEEN_KEY = 'coping_deck_arena_intro_seen';
 
 function DifficultyDots({ level }: { level: 1 | 2 | 3 }) {
   return (
@@ -41,7 +42,7 @@ function getResearchStats(entries: DexEntry[]) {
   };
 }
 
-function ArenaIntro({ onStart }: { onStart: () => void }) {
+function DojoIntro({ onStart }: { onStart: () => void }) {
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
       <div className="max-w-lg mx-auto px-4 pt-8 space-y-6">
@@ -103,14 +104,17 @@ function ArenaIntro({ onStart }: { onStart: () => void }) {
   );
 }
 
-export function ArenaPage() {
+export function DojoPage() {
   const navigate = useNavigate();
   const [showIntro, setShowIntro] = useState(false);
   const [dexEntries, setDexEntries] = useState<DexEntry[]>([]);
   const [pendingQuests, setPendingQuests] = useState<RealWorldQuest[]>([]);
 
   useEffect(() => {
-    setShowIntro(localStorage.getItem(ARENA_INTRO_SEEN_KEY) !== 'true');
+    const seen =
+      localStorage.getItem(DOJO_INTRO_SEEN_KEY) === 'true' ||
+      localStorage.getItem(LEGACY_DOJO_INTRO_SEEN_KEY) === 'true';
+    setShowIntro(!seen);
     setDexEntries(getDexEntries());
     setPendingQuests(getPendingQuests());
   }, []);
@@ -118,7 +122,7 @@ export function ArenaPage() {
   const researchStats = getResearchStats(dexEntries);
 
   function handleStartResearch() {
-    localStorage.setItem(ARENA_INTRO_SEEN_KEY, 'true');
+    localStorage.setItem(DOJO_INTRO_SEEN_KEY, 'true');
     setShowIntro(false);
   }
 
@@ -128,7 +132,7 @@ export function ArenaPage() {
   }
 
   if (showIntro) {
-    return <ArenaIntro onStart={handleStartResearch} />;
+    return <DojoIntro onStart={handleStartResearch} />;
   }
 
   return (
@@ -136,7 +140,7 @@ export function ArenaPage() {
       <div className="max-w-lg mx-auto px-4 pt-8 space-y-6">
         {/* Header */}
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-zinc-100 tracking-tight">練習アリーナ</h1>
+          <h1 className="text-2xl font-bold text-zinc-100 tracking-tight">心道場</h1>
           <p className="text-zinc-500 text-sm leading-relaxed">
             ここは、心の中に現れる声のパターンを観察し、スキルカードで応答を試す調査拠点です。
           </p>
@@ -172,7 +176,7 @@ export function ArenaPage() {
           </div>
 
           <button
-            onClick={() => navigate('/arena/dex')}
+            onClick={() => navigate('/dojo/dex')}
             className="w-full flex items-center justify-between bg-zinc-950/60 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-3 transition-colors"
           >
             <div className="flex items-center gap-3">
@@ -192,7 +196,7 @@ export function ArenaPage() {
             <div>
               <h2 className="text-zinc-200 font-semibold text-sm">進行中のクエスト</h2>
               <p className="text-zinc-500 text-xs mt-0.5">
-                アリーナで受け入れたあとに持ち帰った、現実で試す小さな行動
+                心道場で受け入れたあとに持ち帰った、現実で試す小さな行動
               </p>
             </div>
             <div className="space-y-2">
@@ -237,7 +241,7 @@ export function ArenaPage() {
               return (
                 <button
                   key={scenario.id}
-                  onClick={() => navigate(`/arena/battle/${scenario.id}`)}
+                  onClick={() => navigate(`/dojo/battle/${scenario.id}`)}
                   className="w-full text-left bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-4 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">

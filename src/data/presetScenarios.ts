@@ -1,4 +1,4 @@
-import type { PracticeScenario } from '../domain/arenaTypes';
+import type { PracticeScenario } from '../domain/dojoTypes';
 
 export const presetScenarios: PracticeScenario[] = [
   {

@@ -1,4 +1,4 @@
-import type { VirtualEnemy, BattleSession, BattleTurn, DexEntry, CardResonance } from './arenaTypes';
+import type { VirtualEnemy, BattleSession, BattleTurn, DexEntry, CardResonance } from './dojoTypes';
 import type { SkillCard } from './skillCardTypes';
 
 export function getCardResonance(card: SkillCard, enemy: VirtualEnemy): CardResonance {

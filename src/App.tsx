@@ -5,7 +5,7 @@ import { CardDetailPage } from './pages/CardDetailPage';
 import { UseCardPage } from './pages/UseCardPage';
 import { GeneratorPage } from './pages/GeneratorPage';
 import { UsageLogPage } from './pages/UsageLogPage';
-import { ArenaPage } from './pages/ArenaPage';
+import { DojoPage } from './pages/DojoPage';
 import { DexPage } from './pages/DexPage';
 import { BattlePage } from './pages/BattlePage';
 import { bootstrapApplication } from './storage/appBootstrap';
@@ -35,11 +35,11 @@ function BottomNav() {
           カード
         </NavLink>
         <NavLink
-          to="/arena"
+          to="/dojo"
           className={({ isActive }) => `${baseClass} ${isActive ? activeClass : inactiveClass}`}
         >
           <span className="text-lg">🎯</span>
-          練習
+          心道場
         </NavLink>
         <NavLink
           to="/log"
@@ -65,9 +65,9 @@ export default function App() {
         <Route path="/card/:id/use" element={<UseCardPage />} />
         <Route path="/generator" element={<GeneratorPage />} />
         <Route path="/log" element={<UsageLogPage />} />
-        <Route path="/arena" element={<ArenaPage />} />
-        <Route path="/arena/dex" element={<DexPage />} />
-        <Route path="/arena/battle/:scenarioId" element={<BattlePage />} />
+        <Route path="/dojo" element={<DojoPage />} />
+        <Route path="/dojo/dex" element={<DexPage />} />
+        <Route path="/dojo/battle/:scenarioId" element={<BattlePage />} />
       </Routes>
       <BottomNav />
     </BrowserRouter>

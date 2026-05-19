@@ -1,4 +1,4 @@
-import type { VirtualEnemy } from '../domain/arenaTypes';
+import type { VirtualEnemy } from '../domain/dojoTypes';
 
 export const presetEnemies: VirtualEnemy[] = [
   {

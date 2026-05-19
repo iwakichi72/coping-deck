@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { presetEnemies } from '../data/presetEnemies';
-import { getDexEntries } from '../storage/arenaStorage';
-import type { DexEntry } from '../domain/arenaTypes';
+import { getDexEntries } from '../storage/dojoStorage';
+import type { DexEntry } from '../domain/dojoTypes';
 
 interface DexDetailProps {
   enemyId: string;
@@ -143,7 +143,7 @@ export function DexPage() {
         {/* Header */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => navigate('/arena')}
+            onClick={() => navigate('/dojo')}
             className="text-zinc-500 hover:text-zinc-300 transition-colors"
           >
             ← 戻る

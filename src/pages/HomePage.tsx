@@ -123,7 +123,7 @@ export function HomePage() {
             <div>
               <h2 className="text-zinc-200 font-semibold text-sm">進行中のクエスト</h2>
               <p className="text-zinc-500 text-xs mt-0.5">
-                アリーナで受け入れたあとに持ち帰った、現実で試す小さな行動
+                心道場で受け入れたあとに持ち帰った、現実で試す小さな行動
               </p>
             </div>
             <div className="space-y-2">
@@ -151,10 +151,10 @@ export function HomePage() {
               ))}
               {pendingQuests.length > 3 && (
                 <button
-                  onClick={() => navigate('/arena')}
+                  onClick={() => navigate('/dojo')}
                   className="w-full text-center text-zinc-500 hover:text-zinc-300 text-xs py-2 transition-colors"
                 >
-                  他 {pendingQuests.length - 3} 件をアリーナで見る ›
+                  他 {pendingQuests.length - 3} 件を心道場で見る ›
                 </button>
               )}
             </div>

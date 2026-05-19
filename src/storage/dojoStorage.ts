@@ -1,4 +1,4 @@
-import type { BattleSession, DexEntry } from '../domain/arenaTypes';
+import type { BattleSession, DexEntry } from '../domain/dojoTypes';
 
 const SESSIONS_KEY = 'coping_deck_battle_sessions';
 const DEX_KEY = 'coping_deck_dex_entries';
