@@ -8,6 +8,8 @@ import type { SkillUsageLog } from '../domain/usageLogTypes';
 import { ScoreSlider } from '../components/ScoreSlider';
 import { SafetyNotice } from '../components/SafetyNotice';
 import { CardBadge } from '../components/CardBadge';
+import { QuickChips } from '../components/QuickChips';
+import { POST_USE_CHIPS, appendChip } from '../data/quickChips';
 
 type Step = 'before' | 'steps' | 'work' | 'after' | 'rate' | 'done';
 
@@ -204,11 +206,23 @@ export function UseCardPage() {
         {/* Step: Work */}
         {currentStep === 'work' && (
           <div className="space-y-4">
-            <p className="text-zinc-400 text-sm">スキルを実践した内容を書いてみましょう（任意）</p>
+            <div className="space-y-1">
+              <p className="text-zinc-400 text-sm">スキルを実践した内容を残せます（任意）</p>
+              <p className="text-zinc-600 text-xs">
+                言葉にならなければ空のまま「次へ」で OK。タグを押すと挿入できます。
+              </p>
+            </div>
+            {card.quickResponses && card.quickResponses.length > 0 && (
+              <QuickChips
+                chips={card.quickResponses}
+                onPick={chip => setWorkText(prev => appendChip(prev, chip))}
+                label="よくある反応（タップで挿入）"
+              />
+            )}
             <textarea
               value={workText}
               onChange={e => setWorkText(e.target.value)}
-              placeholder="気づいたこと、書き出したこと、やったこと..."
+              placeholder="（書きたいことがあれば）"
               rows={6}
               className="w-full bg-zinc-800 border border-zinc-700 text-zinc-100 placeholder-zinc-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-500 resize-none"
             />
@@ -321,14 +335,18 @@ export function UseCardPage() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-zinc-300">
                 メモ（任意）
               </label>
+              <QuickChips
+                chips={POST_USE_CHIPS}
+                onPick={chip => setNote(prev => appendChip(prev, chip))}
+              />
               <textarea
                 value={note}
                 onChange={e => setNote(e.target.value)}
-                placeholder="気づいたこと、次に試したいことなど..."
+                placeholder="（書きたいことがあれば）"
                 rows={3}
                 className="w-full bg-zinc-800 border border-zinc-700 text-zinc-100 placeholder-zinc-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-500 resize-none"
               />

@@ -6,14 +6,16 @@ import { CardBadge } from '../components/CardBadge';
 import { getScenarioById } from '../data/presetScenarios';
 import { getEnemyById } from '../data/presetEnemies';
 import { getCards } from '../storage/skillCardStorage';
-import { saveSession, getDexEntry } from '../storage/arenaStorage';
-import { saveDexEntry } from '../storage/arenaStorage';
+import { saveSession, getDexEntry } from '../storage/dojoStorage';
+import { saveDexEntry } from '../storage/dojoStorage';
 import { saveQuest } from '../storage/questStorage';
-import { applyCardToBattle, generateRealWorldQuest, updateDexEntry, getNextAttackLine, getCardResonance } from '../domain/arenaEngine';
-import type { BattleSession, BattlePhase, CardResonance } from '../domain/arenaTypes';
+import { applyCardToBattle, generateRealWorldQuest, updateDexEntry, getNextAttackLine, getCardResonance } from '../domain/dojoEngine';
+import type { BattleSession, BattlePhase, CardResonance } from '../domain/dojoTypes';
 import type { SkillCard } from '../domain/skillCardTypes';
-import type { PracticeScenario } from '../domain/arenaTypes';
-import type { VirtualEnemy } from '../domain/arenaTypes';
+import type { PracticeScenario } from '../domain/dojoTypes';
+import type { VirtualEnemy } from '../domain/dojoTypes';
+import { QuickChips } from '../components/QuickChips';
+import { INSIGHT_CHIPS, appendChip } from '../data/quickChips';
 
 // Influence bar component
 function InfluenceBar({ current, max }: { current: number; max: number }) {
@@ -249,10 +251,16 @@ function BattlePhaseView({
                     <p className="text-zinc-500 text-xs">
                       {RESONANCE_META[getCardResonance(card, enemy)].hint}
                     </p>
+                    {card.quickResponses && card.quickResponses.length > 0 && (
+                      <QuickChips
+                        chips={card.quickResponses}
+                        onPick={chip => setWorkInput(prev => appendChip(prev, chip))}
+                      />
+                    )}
                     <textarea
                       value={workInput}
                       onChange={e => setWorkInput(e.target.value)}
-                      placeholder="ここに書いてみましょう（任意）"
+                      placeholder="（書きたいことがあれば。空のままでも進めます）"
                       rows={3}
                       className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-zinc-200 text-sm placeholder-zinc-600 resize-none focus:outline-none focus:border-zinc-500"
                     />
@@ -310,12 +318,19 @@ function UnderstandingPhase({
       {/* Insight input */}
       <div className="space-y-2">
         <label className="text-sm font-medium text-zinc-400">
-          あなたの気づきを書く（任意）
+          あなたの気づき（任意）
         </label>
+        <p className="text-zinc-600 text-xs">
+          言葉にならなくてもOK。タグを押すと挿入できます。
+        </p>
+        <QuickChips
+          chips={INSIGHT_CHIPS}
+          onPick={chip => setInsight(prev => appendChip(prev, chip))}
+        />
         <textarea
           value={insight}
           onChange={e => setInsight(e.target.value)}
-          placeholder="気づいたことがあれば、自由に書いてください"
+          placeholder="（書きたいことがあれば）"
           rows={3}
           className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-200 text-sm placeholder-zinc-600 resize-none focus:outline-none focus:border-zinc-600"
         />
@@ -415,7 +430,7 @@ function CompletePhase({
           </div>
           <p className="text-zinc-300 text-sm leading-relaxed">{session.realWorldQuest}</p>
           <p className="text-zinc-600 text-xs">
-            できたとき・見送ったときに、アリーナの「進行中のクエスト」から記録できます。
+            できたとき・見送ったときに、心道場の「進行中のクエスト」から記録できます。
           </p>
         </div>
       )}
@@ -495,10 +510,10 @@ export function BattlePage() {
         <div className="text-zinc-500 text-sm text-center p-8">
           <p>シナリオが見つかりませんでした。</p>
           <button
-            onClick={() => navigate('/arena')}
+            onClick={() => navigate('/dojo')}
             className="mt-4 text-zinc-400 underline text-xs"
           >
-            アリーナへ戻る
+            心道場へ戻る
           </button>
         </div>
       </div>
@@ -598,7 +613,7 @@ export function BattlePage() {
         {/* Top bar */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => navigate('/arena')}
+            onClick={() => navigate('/dojo')}
             className="text-zinc-500 hover:text-zinc-300 transition-colors text-sm"
           >
             ← 戻る
@@ -644,7 +659,7 @@ export function BattlePage() {
           <CompletePhase
             session={session}
             enemy={enemy}
-            onGoDex={() => navigate('/arena/dex')}
+            onGoDex={() => navigate('/dojo/dex')}
             onGoHome={() => navigate('/')}
           />
         )}
