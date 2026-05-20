@@ -60,6 +60,21 @@ body::before {
   50%      { box-shadow: 0 0 0 2px rgba(244, 244, 245, 0.08), 0 0 28px -2px rgba(244, 244, 245, 0.28); }
 }
 
+/* Dojo battle — damage number floater (B1) */
+@keyframes dojoFloatUp {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.9); }
+  15%  { opacity: 1; transform: translateY(0) scale(1.05); }
+  35%  { transform: translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+}
+
+/* Dojo battle — card "hit" glow (B5) */
+@keyframes dojoCardGlow {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  35%  { box-shadow: 0 0 0 3px currentColor; }
+  100% { box-shadow: 0 0 0 0 currentColor; }
+}
+
 /* =========================================================
    Utility classes
    ========================================================= */

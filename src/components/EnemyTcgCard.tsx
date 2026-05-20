@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import type { EnemyType, VirtualEnemy } from '../domain/dojoTypes';
+import type { CardResonance, EnemyType, VirtualEnemy } from '../domain/dojoTypes';
+import type { TherapyType } from '../domain/skillCardTypes';
 
 /**
  * 敵 TCG カード — シナリオバトル中の sticky 表示用。
@@ -125,6 +127,103 @@ function EnemyBlobBg({ blobs, seed }: { blobs: BlobSpec[]; seed: string }) {
   );
 }
 
+// 療法カラー → ターンタイムラインのドット色。CardArt の THERAPY_BLOBS と同系。
+const THERAPY_DOT: Record<TherapyType, string> = {
+  CBT: 'bg-blue-400',
+  DBT: 'bg-purple-400',
+  ACT: 'bg-emerald-400',
+  BehavioralActivation: 'bg-orange-400',
+  Mixed: 'bg-zinc-400',
+};
+
+const RESONANCE_TEXT_COLOR: Record<CardResonance, string> = {
+  strong: 'text-emerald-300',
+  steady: 'text-sky-300',
+  low: 'text-zinc-400',
+};
+
+export interface TurnPip {
+  therapyType: TherapyType;
+  resonance: CardResonance;
+}
+
+/**
+ * 5マスの足跡。使ったカードは療法カラーで塗られ、未使用ターンは空マス。
+ * resonance=strong のヒットは内側に小さなリングをつけて「決まった一手」を可視化。
+ */
+function TurnTimeline({ used, max }: { used: TurnPip[]; max: number }) {
+  return (
+    <div className="flex items-center gap-1.5" aria-label={`ターン ${used.length} / ${max}`}>
+      {Array.from({ length: max }).map((_, i) => {
+        const pip = used[i];
+        if (!pip) {
+          return (
+            <span
+              key={i}
+              className="w-2 h-2 rounded-full border border-zinc-700"
+              aria-hidden
+            />
+          );
+        }
+        const isStrong = pip.resonance === 'strong';
+        return (
+          <span
+            key={i}
+            className={`relative w-2.5 h-2.5 rounded-full ${THERAPY_DOT[pip.therapyType]} ${
+              pip.resonance === 'low' ? 'opacity-50' : ''
+            }`}
+            aria-hidden
+          >
+            {isStrong && (
+              <span className="absolute inset-0 rounded-full ring-1 ring-zinc-100/70" />
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * カード使用直後に influence bar 付近で「-18」のような数字が浮かんで消える。
+ * triggerKey が変わるたびに再アニメする（同じ値の連発でも視覚的に再生される）。
+ */
+function DamageFloater({
+  value,
+  resonance,
+  triggerKey,
+}: {
+  value: number;
+  resonance: CardResonance | null;
+  triggerKey: number;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (triggerKey === 0) return;
+    setVisible(true);
+    const t = setTimeout(() => setVisible(false), 1000);
+    return () => clearTimeout(t);
+  }, [triggerKey]);
+
+  if (!visible || value <= 0) return null;
+  const color = resonance ? RESONANCE_TEXT_COLOR[resonance] : 'text-zinc-300';
+
+  return (
+    <span
+      key={triggerKey}
+      className={`pointer-events-none absolute right-2 -top-1 text-base font-bold ${color}`}
+      style={{
+        animation: 'dojoFloatUp 950ms ease-out forwards',
+        textShadow: '0 1px 2px rgba(0,0,0,0.6)',
+      }}
+      aria-hidden
+    >
+      -{value}
+    </span>
+  );
+}
+
 interface EnemyTcgCardProps {
   enemy: VirtualEnemy;
   /** ポートレート中央に置く要素（EnemyAvatar など、アニメ込み） */
@@ -137,6 +236,12 @@ interface EnemyTcgCardProps {
   speechMeta?: ReactNode;
   /** 直前のヒット強度を示すラベル（narrative 中のみ表示） */
   speechVariant?: 'attack' | 'narrative';
+  /** 使ったカードの足跡（B3）。timeline と turn-cap の両方に効く */
+  turnHistory: TurnPip[];
+  /** バトル上限ターン */
+  maxTurns: number;
+  /** ダメージフローター制御（B1） */
+  lastDamage?: { value: number; resonance: CardResonance | null; turnKey: number };
 }
 
 export function EnemyTcgCard({
@@ -146,9 +251,13 @@ export function EnemyTcgCard({
   speech,
   speechMeta,
   speechVariant = 'attack',
+  turnHistory,
+  maxTurns,
+  lastDamage,
 }: EnemyTcgCardProps) {
   const frame = ENEMY_FRAME[enemy.enemyType];
   const isNarrative = speechVariant === 'narrative';
+  const turnsLeft = Math.max(0, maxTurns - turnHistory.length);
 
   return (
     <div
@@ -178,7 +287,23 @@ export function EnemyTcgCard({
           <div className="text-zinc-100 font-semibold text-sm leading-tight truncate">
             {enemy.name}
           </div>
-          {bar}
+          <div className="relative">
+            {bar}
+            {lastDamage && (
+              <DamageFloater
+                value={lastDamage.value}
+                resonance={lastDamage.resonance}
+                triggerKey={lastDamage.turnKey}
+              />
+            )}
+          </div>
+          {/* Turn timeline + remaining */}
+          <div className="flex items-center justify-between gap-2">
+            <TurnTimeline used={turnHistory} max={maxTurns} />
+            <span className="text-[10px] text-zinc-500 tabular-nums">
+              残り {turnsLeft}
+            </span>
+          </div>
         </div>
       </div>
 
