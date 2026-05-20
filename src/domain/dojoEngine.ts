@@ -67,11 +67,16 @@ export function getCardResonance(card: SkillCard, enemy: VirtualEnemy): CardReso
 
 export function calculateInfluenceReduction(card: SkillCard, enemy: VirtualEnemy): number {
   const resonance = getCardResonance(card, enemy);
-  const base = Math.floor(Math.random() * 9) + 12; // 12-20
 
-  if (resonance === 'strong') return base + 14;
-  if (resonance === 'steady') return base + 6;
-  return base;
+  // 相性ごとに独立レンジ。「届きにくい」(low) は明確に削りが弱いことを体感させる。
+  // 5 ターン × 全 low = 25〜50 にしかならず、決め手にはならない設計。
+  if (resonance === 'strong') {
+    return Math.floor(Math.random() * 9) + 26; // 26-34
+  }
+  if (resonance === 'steady') {
+    return Math.floor(Math.random() * 9) + 18; // 18-26
+  }
+  return Math.floor(Math.random() * 6) + 5; // 5-10 (low)
 }
 
 /**

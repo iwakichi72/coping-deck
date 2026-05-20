@@ -359,7 +359,7 @@ function HoldToUseButton({
         }}
       />
       <span className="relative z-10">
-        {pressing ? '押し続ける…' : children}
+        {pressing ? '実行中…' : children}
       </span>
     </button>
   );
