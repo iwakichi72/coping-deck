@@ -37,6 +37,7 @@ export function LibraryPage() {
   const [filterEmotion, setFilterEmotion] = useState<EmotionType | 'all'>('all');
   const [filterDifficulty, setFilterDifficulty] = useState<number | 'all'>('all');
   const [sortBy, setSortBy] = useState<SortBy>('title');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const allCards = getCards();
@@ -66,8 +67,23 @@ export function LibraryPage() {
     }
   }
 
+  const query = searchQuery.trim().toLowerCase();
+
+  function matchesQuery(card: SkillCard): boolean {
+    if (!query) return true;
+    const haystacks: string[] = [
+      card.title,
+      card.description,
+      card.whenToUse,
+      ...card.scenarioTags,
+      ...card.targetEmotions,
+    ];
+    return haystacks.some(text => text.toLowerCase().includes(query));
+  }
+
   const filtered = cards
     .filter(card => {
+      if (!matchesQuery(card)) return false;
       if (filterTherapy !== 'all' && card.therapyType !== filterTherapy) return false;
       if (filterEmotion !== 'all' && !card.targetEmotions.includes(filterEmotion)) return false;
       if (filterDifficulty !== 'all' && card.difficulty !== filterDifficulty) return false;
@@ -96,6 +112,26 @@ export function LibraryPage() {
           >
             + 新しく作る
           </button>
+        </div>
+
+        {/* Search */}
+        <div className="relative">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="検索（タイトル・説明・タグ・感情）"
+            className="w-full bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder-zinc-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              aria-label="検索をクリア"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-sm"
+            >
+              ✕
+            </button>
+          )}
         </div>
 
         {/* Sort */}
@@ -215,8 +251,16 @@ export function LibraryPage() {
         {filtered.length === 0 ? (
           <EmptyState
             title="カードが見つかりません"
-            description="フィルターを変更してみてください"
-            action={{ label: 'フィルターをリセット', onClick: () => { setFilterTherapy('all'); setFilterEmotion('all'); setFilterDifficulty('all'); } }}
+            description="検索やフィルターを変更してみてください"
+            action={{
+              label: '条件をリセット',
+              onClick: () => {
+                setFilterTherapy('all');
+                setFilterEmotion('all');
+                setFilterDifficulty('all');
+                setSearchQuery('');
+              },
+            }}
           />
         ) : (
           <div className="space-y-2">
