@@ -13,7 +13,12 @@ export interface VirtualEnemy {
   enemyType: EnemyType;
   theme: string;
   defenseStory: string;
+  /** 影響力 66-100% のとき出る声。一番強気。 */
   attackLines: string[];
+  /** 影響力 33-66% のとき出る声。揺らぎが入る。 */
+  weakenedLines: string[];
+  /** 影響力 0-33% のとき出る声。立ち止まり・小ささ。 */
+  breakingLines: string[];
   triggeredEmotions: string[];
   recommendedSkillCardIds: string[];
   scenarioTags: string[];
@@ -45,7 +50,6 @@ export interface BattleTurn {
   attackLine: string;
   cardId: string;
   cardTitle: string;
-  workInput: string;
   narrativeText: string;
   resonance: CardResonance;
   influenceReduction: number;

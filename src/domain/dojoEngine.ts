@@ -50,14 +50,32 @@ export function calculateInfluenceReduction(card: SkillCard, enemy: VirtualEnemy
   return base;
 }
 
+/**
+ * 1バトルで使えるターン上限。
+ * 平均的な reduction は 12〜34（resonance / card.difficulty による）なので、
+ * 5 ターンだと「相性の良いカードを 1〜2 回見つけられないと届かない」設計。
+ */
+export const MAX_TURNS_PER_BATTLE = 5;
+
 export function generateNarrativeText(
   card: SkillCard,
   enemy: VirtualEnemy,
   influenceAfter: number,
-  resonance: CardResonance
+  resonance: CardResonance,
+  isFinalTurn: boolean = false
 ): string {
   if (influenceAfter <= 0) {
     return `${enemy.name} の声が静かになった。${card.title} を通して、少し距離を取れた。`;
+  }
+
+  // ターン上限に達したが influence が残っている場合 — 「届ききらなかった」を素直に伝える
+  if (isFinalTurn) {
+    const lines = [
+      '今日はここまで届いた。完全には消えなかったけれど、距離は少し取れた。',
+      'これ以上は、今日は無理にやらなくていい。残った声と、一度向き合ってみよう。',
+      '時間切れ。完全じゃなくても、向き合えた分は確かにある。',
+    ];
+    return lines[Math.floor(Math.random() * lines.length)];
   }
 
   if (resonance === 'strong') {
@@ -105,8 +123,25 @@ export function generateNarrativeText(
   return lines[Math.floor(Math.random() * lines.length)];
 }
 
-export function getNextAttackLine(enemy: VirtualEnemy, turnNumber: number): string {
-  return enemy.attackLines[turnNumber % enemy.attackLines.length];
+/**
+ * 影響力の残量に応じて敵の声のトーンを 3 段階で切り替える。
+ * - 66%以上: 強い声（attackLines）
+ * - 33-66%: 揺らぎ（weakenedLines）
+ * - 0-33%: 立ち止まり（breakingLines）
+ * 旧データとの互換のため、weakened/breaking が未定義なら attackLines にフォールバック。
+ */
+export function getNextAttackLine(
+  enemy: VirtualEnemy,
+  turnNumber: number,
+  influenceRatio: number = 1
+): string {
+  const pool =
+    influenceRatio <= 0.33 && enemy.breakingLines?.length
+      ? enemy.breakingLines
+      : influenceRatio <= 0.66 && enemy.weakenedLines?.length
+        ? enemy.weakenedLines
+        : enemy.attackLines;
+  return pool[turnNumber % pool.length];
 }
 
 export function generateRealWorldQuest(template: string, enemy: VirtualEnemy): string {
@@ -212,24 +247,30 @@ export function suggestNextScenario(
 export function applyCardToBattle(
   session: BattleSession,
   card: SkillCard,
-  enemy: VirtualEnemy,
-  workInput: string
+  enemy: VirtualEnemy
 ): BattleTurn {
   const turnNumber = session.turns.length;
-  const attackLine = getNextAttackLine(enemy, turnNumber);
+  const influenceBefore = session.currentInfluence;
+  const influenceRatio = influenceBefore / session.maxInfluence;
+  const attackLine = getNextAttackLine(enemy, turnNumber, influenceRatio);
   const resonance = getCardResonance(card, enemy);
   const reduction = calculateInfluenceReduction(card, enemy);
-  const influenceBefore = session.currentInfluence;
   const influenceAfter = Math.max(0, influenceBefore - reduction);
   const influenceReduction = influenceBefore - influenceAfter;
-  const narrativeText = generateNarrativeText(card, enemy, influenceAfter, resonance);
+  const isFinalTurn = turnNumber + 1 >= MAX_TURNS_PER_BATTLE;
+  const narrativeText = generateNarrativeText(
+    card,
+    enemy,
+    influenceAfter,
+    resonance,
+    isFinalTurn
+  );
 
   return {
     turnNumber,
     attackLine,
     cardId: card.id,
     cardTitle: card.title,
-    workInput,
     narrativeText,
     resonance,
     influenceReduction,
