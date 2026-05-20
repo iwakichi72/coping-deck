@@ -19,7 +19,10 @@ export const INSIGHT_CHIPS: string[] = [
 ];
 
 // textarea に追記するヘルパー。空なら置換、非空なら改行して追加。
+// 同じチップが行として既に含まれていれば何もしない（dedup）。
 export function appendChip(current: string, chip: string): string {
+  const lines = current.split('\n').map(line => line.trim());
+  if (lines.includes(chip)) return current;
   if (!current.trim()) return chip;
   if (current.endsWith('\n')) return `${current}${chip}`;
   return `${current}\n${chip}`;

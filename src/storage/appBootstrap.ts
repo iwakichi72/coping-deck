@@ -2,6 +2,9 @@ import { presetSkillCards } from '../data/presetSkillCards';
 import { getCards, saveCards } from './skillCardStorage';
 
 const VERSION_KEY = 'coping_deck_version';
+// ⚠️ プリセットカードの内容を変更したら CURRENT_VERSION を必ず bump し
+//    KNOWN_VERSIONS / postV4Versions にも追加すること。
+//    bump 忘れると既存ユーザーには反映されない（refreshPresets が走らない）。
 const CURRENT_VERSION = '8';
 const KNOWN_VERSIONS = new Set(['2', '3', '4', '5', '6', '7', '8']);
 

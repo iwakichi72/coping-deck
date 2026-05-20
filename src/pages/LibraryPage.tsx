@@ -38,6 +38,12 @@ export function LibraryPage() {
   const [filterDifficulty, setFilterDifficulty] = useState<number | 'all'>('all');
   const [sortBy, setSortBy] = useState<SortBy>('title');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+
+  const activeFilterCount =
+    (filterTherapy !== 'all' ? 1 : 0) +
+    (filterEmotion !== 'all' ? 1 : 0) +
+    (filterDifficulty !== 'all' ? 1 : 0);
 
   useEffect(() => {
     const allCards = getCards();
@@ -120,7 +126,7 @@ export function LibraryPage() {
             type="search"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="検索（タイトル・説明・タグ・感情）"
+            placeholder="検索（タイトル・説明・場面・タグ・感情）"
             className="w-full bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder-zinc-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
           />
           {searchQuery && (
@@ -154,7 +160,25 @@ export function LibraryPage() {
           </div>
         </div>
 
+        {/* Filters toggle */}
+        <button
+          onClick={() => setShowFilters(prev => !prev)}
+          className="w-full flex items-center justify-between rounded-lg border border-zinc-800 hover:border-zinc-600 bg-zinc-900 px-4 py-2 text-sm text-zinc-300 transition-colors"
+          aria-expanded={showFilters}
+        >
+          <span className="flex items-center gap-2">
+            <span>詳細フィルタ</span>
+            {activeFilterCount > 0 && (
+              <span className="text-[10px] font-medium text-zinc-200 bg-zinc-700 rounded-full px-2 py-0.5">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+          <span className="text-zinc-500 text-xs">{showFilters ? '閉じる ▴' : '開く ▾'}</span>
+        </button>
+
         {/* Filters */}
+        {showFilters && (
         <div className="space-y-3">
           {/* Therapy Type Filter */}
           <div>
@@ -246,6 +270,7 @@ export function LibraryPage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Card List */}
         {filtered.length === 0 ? (

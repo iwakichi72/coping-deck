@@ -200,7 +200,7 @@ export function DojoPage() {
               </p>
             </div>
             <div className="space-y-2">
-              {pendingQuests.slice(0, 5).map(quest => (
+              {pendingQuests.map(quest => (
                 <div
                   key={quest.id}
                   className="bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-3 space-y-2"
@@ -222,11 +222,6 @@ export function DojoPage() {
                   </div>
                 </div>
               ))}
-              {pendingQuests.length > 5 && (
-                <p className="text-zinc-600 text-xs">
-                  他 {pendingQuests.length - 5} 件
-                </p>
-              )}
             </div>
           </div>
         )}

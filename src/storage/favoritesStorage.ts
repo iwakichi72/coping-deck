@@ -30,3 +30,9 @@ export function toggleFavorite(cardId: string): boolean {
   saveAll(current);
   return true;
 }
+
+// カード削除時など、外部からお気に入りエントリを除去するヘルパー
+export function removeFavorite(cardId: string): void {
+  const current = getFavoriteIds().filter(id => id !== cardId);
+  saveAll(current);
+}
