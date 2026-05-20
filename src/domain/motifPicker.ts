@@ -76,6 +76,12 @@ const PRESET_MOTIFS: Record<string, MotifKey> = {
   'preset-068': 'sun',        // 朝の光15分
   'preset-069': 'stone',      // 「今あるもの」3つ
   'preset-070': 'lantern',    // 安心の場所イメージ
+  'preset-071': 'letter',     // 苦手な依頼を出す
+  'preset-072': 'footprint',  // 避けてきた小さな再接触
+  'preset-073': 'compass',    // 価値の対立を仕分け
+  'preset-074': 'letter',     // 自己慈悲のレター
+  'preset-075': 'mirror',     // 内なる批判者との対話
+  'preset-076': 'circle',     // 痛みに居場所を作る
 };
 
 const EMOTION_FALLBACK: Record<EmotionType, MotifKey> = {
