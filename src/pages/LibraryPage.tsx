@@ -105,7 +105,7 @@ export function LibraryPage() {
     });
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-24">
+    <div className="min-h-screen pb-24">
       <div className="max-w-lg mx-auto px-4 pt-8 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -288,15 +288,20 @@ export function LibraryPage() {
             }}
           />
         ) : (
-          <div className="space-y-2">
-            {filtered.map(card => (
-              <SkillCardItem
+          <div className="grid grid-cols-2 gap-3">
+            {filtered.map((card, i) => (
+              <div
                 key={card.id}
-                card={card}
-                stats={statsMap.get(card.id)}
-                isFavorite={favoriteIds.has(card.id)}
-                onClick={() => navigate(`/card/${card.id}`)}
-              />
+                className="fade-rise"
+                style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+              >
+                <SkillCardItem
+                  card={card}
+                  stats={statsMap.get(card.id)}
+                  isFavorite={favoriteIds.has(card.id)}
+                  onClick={() => navigate(`/card/${card.id}`)}
+                />
+              </div>
             ))}
           </div>
         )}

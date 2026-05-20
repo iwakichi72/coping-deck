@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SafetyNotice } from '../components/SafetyNotice';
-import { CardBadge } from '../components/CardBadge';
+import { SkillCardItem } from '../components/SkillCardItem';
 import { getCards } from '../storage/skillCardStorage';
 import { getLogs } from '../storage/usageLogStorage';
 import { getPendingQuests, updateQuestStatus } from '../storage/questStorage';
@@ -88,27 +88,21 @@ export function HomePage() {
                   この気持ちに直接合うカードが見つかりません。ライブラリで探してみてください。
                 </p>
               ) : (
-                suggestions.map((card, i) => (
-                  <button
-                    key={card.id}
-                    onClick={() => navigate(`/card/${card.id}/use`)}
-                    style={{ animationDelay: `${i * 70}ms` }}
-                    className="surface surface-hover shimmer w-full text-left bg-zinc-950/60 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-3 fade-rise"
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-1">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <CardBadge therapyType={card.therapyType} />
-                        <span className="text-zinc-200 text-sm font-medium truncate">
-                          {card.title}
-                        </span>
-                      </div>
-                      <span className="text-xs text-zinc-500 shrink-0">使う ›</span>
+                <div className="tcg-hand -mx-4 px-4">
+                  {suggestions.map((card, i) => (
+                    <div
+                      key={card.id}
+                      className="fade-rise"
+                      style={{ animationDelay: `${i * 80}ms` }}
+                    >
+                      <SkillCardItem
+                        card={card}
+                        variant="hand"
+                        onClick={() => navigate(`/card/${card.id}/use`)}
+                      />
                     </div>
-                    <p className="text-zinc-500 text-xs leading-relaxed line-clamp-2">
-                      {card.description}
-                    </p>
-                  </button>
-                ))
+                  ))}
+                </div>
               )}
               <button
                 onClick={() => navigate('/library')}
