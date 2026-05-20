@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getCardById, deleteCard } from '../storage/skillCardStorage';
+import { isFavorite, toggleFavorite } from '../storage/favoritesStorage';
 import type { SkillCard } from '../domain/skillCardTypes';
 import { SkillCardDetail } from '../components/SkillCardDetail';
 import { SafetyNotice } from '../components/SafetyNotice';
@@ -10,12 +11,20 @@ export function CardDetailPage() {
   const navigate = useNavigate();
   const [card, setCard] = useState<SkillCard | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [favorite, setFavorite] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     const found = getCardById(id);
     setCard(found ?? null);
+    setFavorite(isFavorite(id));
   }, [id]);
+
+  function handleToggleFavorite() {
+    if (!id) return;
+    const next = toggleFavorite(id);
+    setFavorite(next);
+  }
 
   if (!card) {
     return (
@@ -42,13 +51,26 @@ export function CardDetailPage() {
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
       <div className="max-w-lg mx-auto px-4 pt-6 space-y-6">
-        {/* Back button */}
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-1 text-zinc-500 hover:text-zinc-300 text-sm transition-colors"
-        >
-          ← 戻る
-        </button>
+        {/* Top bar */}
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1 text-zinc-500 hover:text-zinc-300 text-sm transition-colors"
+          >
+            ← 戻る
+          </button>
+          <button
+            onClick={handleToggleFavorite}
+            aria-label={favorite ? 'お気に入りから外す' : 'お気に入りに追加'}
+            className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+              favorite
+                ? 'border-amber-700/60 text-amber-300 bg-amber-950/30 hover:border-amber-500'
+                : 'border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'
+            }`}
+          >
+            {favorite ? '★ お気に入り' : '☆ お気に入りに追加'}
+          </button>
+        </div>
 
         <SkillCardDetail card={card} />
 

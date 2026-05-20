@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCards } from '../storage/skillCardStorage';
 import { getLogs } from '../storage/usageLogStorage';
+import { getFavoriteIds } from '../storage/favoritesStorage';
 import type { SkillCard, TherapyType, EmotionType } from '../domain/skillCardTypes';
 import type { CardStats } from '../domain/stats';
 import { computeHomeStats } from '../domain/stats';
@@ -23,6 +24,7 @@ export function LibraryPage() {
   const navigate = useNavigate();
   const [cards, setCards] = useState<SkillCard[]>([]);
   const [statsMap, setStatsMap] = useState<Map<string, CardStats>>(new Map());
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [filterTherapy, setFilterTherapy] = useState<TherapyType | 'all'>('all');
   const [filterEmotion, setFilterEmotion] = useState<EmotionType | 'all'>('all');
   const [filterDifficulty, setFilterDifficulty] = useState<number | 'all'>('all');
@@ -35,14 +37,22 @@ export function LibraryPage() {
     const map = new Map<string, CardStats>();
     homeStats.topCards.forEach(s => map.set(s.cardId, s));
     setStatsMap(map);
+    setFavoriteIds(new Set(getFavoriteIds()));
   }, []);
 
-  const filtered = cards.filter(card => {
-    if (filterTherapy !== 'all' && card.therapyType !== filterTherapy) return false;
-    if (filterEmotion !== 'all' && !card.targetEmotions.includes(filterEmotion)) return false;
-    if (filterDifficulty !== 'all' && card.difficulty !== filterDifficulty) return false;
-    return true;
-  });
+  const filtered = cards
+    .filter(card => {
+      if (filterTherapy !== 'all' && card.therapyType !== filterTherapy) return false;
+      if (filterEmotion !== 'all' && !card.targetEmotions.includes(filterEmotion)) return false;
+      if (filterDifficulty !== 'all' && card.difficulty !== filterDifficulty) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const favA = favoriteIds.has(a.id) ? 0 : 1;
+      const favB = favoriteIds.has(b.id) ? 0 : 1;
+      if (favA !== favB) return favA - favB;
+      return 0;
+    });
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
@@ -167,6 +177,7 @@ export function LibraryPage() {
                 key={card.id}
                 card={card}
                 stats={statsMap.get(card.id)}
+                isFavorite={favoriteIds.has(card.id)}
                 onClick={() => navigate(`/card/${card.id}`)}
               />
             ))}
