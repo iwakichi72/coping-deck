@@ -47,7 +47,7 @@ export function HomePage() {
         {/* Header */}
         <div className="space-y-1 fade-rise fade-rise-1">
           <h1 className="text-2xl font-bold text-zinc-100 tracking-tight">Coping Deck</h1>
-          <p className="text-zinc-500 text-sm">困ったとき、デックから1枚引いて練習する</p>
+          <p className="text-zinc-500 text-sm">自分と向き合うための手札を増やそう</p>
         </div>
 
         <div className="fade-rise fade-rise-2">
