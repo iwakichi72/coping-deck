@@ -5,7 +5,7 @@ import { getLogs } from '../storage/usageLogStorage';
 import { getFavoriteIds } from '../storage/favoritesStorage';
 import type { SkillCard, TherapyType, EmotionType } from '../domain/skillCardTypes';
 import type { CardStats } from '../domain/stats';
-import { computeHomeStats } from '../domain/stats';
+import { computeCardStatsMap } from '../domain/stats';
 import { SkillCardItem } from '../components/SkillCardItem';
 import { EmptyState } from '../components/EmptyState';
 
@@ -20,6 +20,14 @@ const THERAPY_LABELS: Record<TherapyType, string> = {
 const EMOTIONS: EmotionType[] = ['不安', '怒り', '落ち込み', '自責', '焦り', '回避', '孤独', '無気力'];
 const DIFFICULTIES = [1, 2, 3, 4, 5] as const;
 
+type SortBy = 'title' | 'difficulty' | 'effectiveness' | 'usage';
+const SORT_OPTIONS: { value: SortBy; label: string }[] = [
+  { value: 'title', label: 'タイトル' },
+  { value: 'difficulty', label: '難易度' },
+  { value: 'effectiveness', label: '効果' },
+  { value: 'usage', label: '使った回数' },
+];
+
 export function LibraryPage() {
   const navigate = useNavigate();
   const [cards, setCards] = useState<SkillCard[]>([]);
@@ -28,17 +36,35 @@ export function LibraryPage() {
   const [filterTherapy, setFilterTherapy] = useState<TherapyType | 'all'>('all');
   const [filterEmotion, setFilterEmotion] = useState<EmotionType | 'all'>('all');
   const [filterDifficulty, setFilterDifficulty] = useState<number | 'all'>('all');
+  const [sortBy, setSortBy] = useState<SortBy>('title');
 
   useEffect(() => {
     const allCards = getCards();
     const logs = getLogs();
     setCards(allCards);
-    const homeStats = computeHomeStats(allCards, logs);
-    const map = new Map<string, CardStats>();
-    homeStats.topCards.forEach(s => map.set(s.cardId, s));
-    setStatsMap(map);
+    setStatsMap(computeCardStatsMap(logs));
     setFavoriteIds(new Set(getFavoriteIds()));
   }, []);
+
+  function compareBy(a: SkillCard, b: SkillCard): number {
+    switch (sortBy) {
+      case 'difficulty':
+        return a.difficulty - b.difficulty;
+      case 'effectiveness': {
+        const eA = statsMap.get(a.id)?.avgEffectiveness ?? -1;
+        const eB = statsMap.get(b.id)?.avgEffectiveness ?? -1;
+        return eB - eA;
+      }
+      case 'usage': {
+        const uA = statsMap.get(a.id)?.useCount ?? 0;
+        const uB = statsMap.get(b.id)?.useCount ?? 0;
+        return uB - uA;
+      }
+      case 'title':
+      default:
+        return a.title.localeCompare(b.title, 'ja');
+    }
+  }
 
   const filtered = cards
     .filter(card => {
@@ -51,7 +77,9 @@ export function LibraryPage() {
       const favA = favoriteIds.has(a.id) ? 0 : 1;
       const favB = favoriteIds.has(b.id) ? 0 : 1;
       if (favA !== favB) return favA - favB;
-      return 0;
+      const sortDiff = compareBy(a, b);
+      if (sortDiff !== 0) return sortDiff;
+      return a.title.localeCompare(b.title, 'ja');
     });
 
   return (
@@ -68,6 +96,26 @@ export function LibraryPage() {
           >
             + 新しく作る
           </button>
+        </div>
+
+        {/* Sort */}
+        <div>
+          <p className="text-xs text-zinc-500 mb-1.5">並び順</p>
+          <div className="flex flex-wrap gap-1.5">
+            {SORT_OPTIONS.map(opt => (
+              <button
+                key={opt.value}
+                onClick={() => setSortBy(opt.value)}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  sortBy === opt.value
+                    ? 'bg-zinc-700 text-zinc-100 border-zinc-500'
+                    : 'bg-transparent text-zinc-500 border-zinc-700 hover:border-zinc-500'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Filters */}
