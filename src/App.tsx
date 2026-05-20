@@ -17,7 +17,7 @@ function BottomNav() {
   const inactiveClass = 'text-zinc-600 hover:text-zinc-400';
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 z-50">
+    <nav className="fixed bottom-0 inset-x-0 bg-zinc-950/75 backdrop-blur-xl border-t border-zinc-800/80 z-50">
       <div className="max-w-lg mx-auto flex items-stretch">
         <NavLink
           to="/"

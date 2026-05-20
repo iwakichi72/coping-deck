@@ -42,18 +42,20 @@ export function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-24">
+    <div className="min-h-screen pb-24">
       <div className="max-w-lg mx-auto px-4 pt-8 space-y-6">
         {/* Header */}
-        <div className="space-y-1">
+        <div className="space-y-1 fade-rise fade-rise-1">
           <h1 className="text-2xl font-bold text-zinc-100 tracking-tight">Coping Deck</h1>
           <p className="text-zinc-500 text-sm">困ったとき、デックから1枚引いて練習する</p>
         </div>
 
-        <SafetyNotice />
+        <div className="fade-rise fade-rise-2">
+          <SafetyNotice />
+        </div>
 
         {/* 今どう？ */}
-        <section className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+        <section className="surface bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 space-y-3 fade-rise fade-rise-3">
           <div>
             <h2 className="text-zinc-200 font-semibold text-sm">今どう？</h2>
             <p className="text-zinc-500 text-xs mt-0.5">
@@ -67,10 +69,10 @@ export function HomePage() {
                 <button
                   key={emotion}
                   onClick={() => setSelectedEmotion(active ? null : emotion)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-300 ${
                     active
-                      ? 'bg-zinc-200 text-zinc-900 border-zinc-200'
-                      : 'bg-transparent text-zinc-400 border-zinc-700 hover:border-zinc-500 hover:text-zinc-200'
+                      ? 'bg-zinc-200 text-zinc-900 border-zinc-200 halo'
+                      : 'bg-transparent text-zinc-400 border-zinc-700 hover:border-zinc-500 hover:text-zinc-200 hover:bg-zinc-900/60'
                   }`}
                 >
                   {emotion}
@@ -86,11 +88,12 @@ export function HomePage() {
                   この気持ちに直接合うカードが見つかりません。ライブラリで探してみてください。
                 </p>
               ) : (
-                suggestions.map(card => (
+                suggestions.map((card, i) => (
                   <button
                     key={card.id}
                     onClick={() => navigate(`/card/${card.id}/use`)}
-                    className="w-full text-left bg-zinc-950/60 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-3 transition-colors"
+                    style={{ animationDelay: `${i * 70}ms` }}
+                    className="surface surface-hover shimmer w-full text-left bg-zinc-950/60 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-3 fade-rise"
                   >
                     <div className="flex items-center justify-between gap-3 mb-1">
                       <div className="flex items-center gap-2 min-w-0">
@@ -119,7 +122,7 @@ export function HomePage() {
 
         {/* 進行中のクエスト */}
         {pendingQuests.length > 0 && (
-          <section className="space-y-3">
+          <section className="space-y-3 fade-rise fade-rise-4">
             <div>
               <h2 className="text-zinc-200 font-semibold text-sm">進行中のクエスト</h2>
               <p className="text-zinc-500 text-xs mt-0.5">
@@ -130,7 +133,7 @@ export function HomePage() {
               {pendingQuests.slice(0, 3).map(quest => (
                 <div
                   key={quest.id}
-                  className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 space-y-2"
+                  className="surface breathe bg-zinc-900/80 border border-zinc-800 rounded-xl px-4 py-3 space-y-2"
                 >
                   <p className="text-zinc-200 text-sm leading-relaxed">{quest.text}</p>
                   <div className="flex items-center gap-2">
@@ -163,7 +166,7 @@ export function HomePage() {
 
         {/* 最近の記録 */}
         {recentLog && (
-          <section className="space-y-2">
+          <section className="space-y-2 fade-rise fade-rise-5">
             <h2 className="text-zinc-200 font-semibold text-sm">前回の記録</h2>
             <RecentLogCard log={recentLog} cards={cards} onClick={() => navigate('/log')} />
           </section>
@@ -189,7 +192,7 @@ function RecentLogCard({
   return (
     <button
       onClick={onClick}
-      className="w-full text-left bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-3 transition-colors"
+      className="surface surface-hover w-full text-left bg-zinc-900/80 border border-zinc-800 hover:border-zinc-600 rounded-xl px-4 py-3"
     >
       <div className="flex justify-between items-start gap-2 mb-1">
         <span className="text-zinc-200 text-sm font-medium truncate">
