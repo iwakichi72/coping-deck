@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { SafetyNotice } from '../components/SafetyNotice';
 import { CardBadge } from '../components/CardBadge';
 import { EnemyTcgCard } from '../components/EnemyTcgCard';
+import type { TurnPip } from '../components/EnemyTcgCard';
 import { getScenarioById } from '../data/presetScenarios';
 import { getEnemyById } from '../data/presetEnemies';
 import { getCards } from '../storage/skillCardStorage';
@@ -16,6 +17,7 @@ import {
   getNextAttackLine,
   getKnownResonance,
   suggestNextScenario,
+  MAX_TURNS_PER_BATTLE,
 } from '../domain/dojoEngine';
 import { getDexEntries } from '../storage/dojoStorage';
 import { presetScenarios } from '../data/presetScenarios';
@@ -190,28 +192,51 @@ function ResonanceBadge({ resonance }: { resonance: CardResonance | null }) {
   );
 }
 
+// Resonance ごとの「ヒットグロウ」CSS color（currentColor で keyframes に渡る）。
+const RESONANCE_GLOW_COLOR: Record<CardResonance, string> = {
+  strong: 'rgba(52, 211, 153, 0.65)', // emerald-400
+  steady: 'rgba(56, 189, 248, 0.55)', // sky-400
+  low: 'rgba(161, 161, 170, 0.45)', // zinc-400
+};
+
 // Card selection item
 function CardItem({
   card,
   isSelected,
   knownResonance,
+  glowResonance,
+  glowKey,
   onSelect,
 }: {
   card: SkillCard;
   isSelected: boolean;
   knownResonance: CardResonance | null;
+  /** このカードが直前に使われたときの resonance（B5 グロウ） */
+  glowResonance?: CardResonance | null;
+  /** グロウを再トリガするためのキー（同じカード連発でも再生） */
+  glowKey?: number;
   onSelect: () => void;
 }) {
   const meta = knownResonance === null ? UNDISCOVERED_META : RESONANCE_META[knownResonance];
+  const glowColor = glowResonance ? RESONANCE_GLOW_COLOR[glowResonance] : undefined;
 
   return (
     <button
+      key={glowKey}
       onClick={onSelect}
       className={`w-full text-left rounded-xl border px-4 py-3 transition-colors ${
         isSelected
           ? 'border-zinc-500 bg-zinc-800'
           : 'border-zinc-800 bg-zinc-900 hover:border-zinc-700'
       }`}
+      style={
+        glowColor
+          ? {
+              color: glowColor,
+              animation: 'dojoCardGlow 1100ms ease-out forwards',
+            }
+          : undefined
+      }
     >
       <div className="flex items-start justify-between gap-3 mb-1">
         <div className="flex items-center gap-2 min-w-0">
@@ -286,15 +311,15 @@ function BattlePhaseView({
   cards: SkillCard[];
   dexEntry: DexEntry | undefined;
   sessionDiscoveries: Record<string, CardResonance>;
-  onUseCard: (card: SkillCard, workInput: string) => void;
+  onUseCard: (card: SkillCard) => void;
 }) {
   const [selectedCard, setSelectedCard] = useState<SkillCard | null>(null);
-  const [workInput, setWorkInput] = useState('');
   const [showNarrative, setShowNarrative] = useState(false);
   const [lastNarrative, setLastNarrative] = useState('');
 
-  const currentAttackLine = getNextAttackLine(enemy, session.turns.length);
   const lastTurn = session.turns[session.turns.length - 1];
+  const influenceRatio = session.currentInfluence / session.maxInfluence;
+  const currentAttackLine = getNextAttackLine(enemy, session.turns.length, influenceRatio);
 
   useEffect(() => {
     if (lastTurn) {
@@ -307,9 +332,8 @@ function BattlePhaseView({
 
   function handleSubmit() {
     if (!selectedCard) return;
-    onUseCard(selectedCard, workInput);
+    onUseCard(selectedCard);
     setSelectedCard(null);
-    setWorkInput('');
   }
 
   const isNarrative = showNarrative && !!lastTurn;
@@ -320,6 +344,17 @@ function BattlePhaseView({
       <span className="text-zinc-500 text-[11px]">影響力 -{lastTurn.influenceReduction}</span>
     </>
   ) : null;
+
+  // ターンタイムライン用に、使ったカードの療法カラー + resonance を取り出す。
+  // cards prop には未使用カードも含まれるので、id で引く小辞書を作る。
+  const cardsById = new Map(cards.map(c => [c.id, c]));
+  const turnHistory: TurnPip[] = session.turns.map(t => {
+    const c = cardsById.get(t.cardId);
+    return {
+      therapyType: c?.therapyType ?? 'Mixed',
+      resonance: t.resonance,
+    };
+  });
 
   return (
     <div className="space-y-5">
@@ -347,6 +382,17 @@ function BattlePhaseView({
           speech={speechText}
           speechMeta={speechMeta}
           speechVariant={isNarrative ? 'narrative' : 'attack'}
+          turnHistory={turnHistory}
+          maxTurns={MAX_TURNS_PER_BATTLE}
+          lastDamage={
+            lastTurn
+              ? {
+                  value: lastTurn.influenceReduction,
+                  resonance: lastTurn.resonance,
+                  turnKey: session.turns.length,
+                }
+              : undefined
+          }
         />
       </div>
 
@@ -363,19 +409,20 @@ function BattlePhaseView({
             {cards.map(card => {
               const known = getKnownResonance(card.id, dexEntry, sessionDiscoveries);
               const hint = known === null ? UNDISCOVERED_META.hint : RESONANCE_META[known].hint;
+              const isJustUsed = lastTurn?.cardId === card.id;
               return (
               <div key={card.id}>
                 <CardItem
                   card={card}
                   isSelected={selectedCard?.id === card.id}
                   knownResonance={known}
+                  glowResonance={isJustUsed ? lastTurn.resonance : null}
+                  glowKey={isJustUsed ? session.turns.length : 0}
                   onSelect={() => {
                     if (selectedCard?.id === card.id) {
                       setSelectedCard(null);
-                      setWorkInput('');
                     } else {
                       setSelectedCard(card);
-                      setWorkInput('');
                     }
                   }}
                 />
@@ -385,19 +432,6 @@ function BattlePhaseView({
                   <div className="mt-2 bg-zinc-800 border border-zinc-700 rounded-xl p-4 space-y-3">
                     <p className="text-zinc-300 text-sm leading-relaxed">{card.userPrompt}</p>
                     <p className="text-zinc-500 text-xs">{hint}</p>
-                    {card.quickResponses && card.quickResponses.length > 0 && (
-                      <QuickChips
-                        chips={card.quickResponses}
-                        onPick={chip => setWorkInput(prev => appendChip(prev, chip))}
-                      />
-                    )}
-                    <textarea
-                      value={workInput}
-                      onChange={e => setWorkInput(e.target.value)}
-                      placeholder="（書きたいことがあれば。空のままでも進めます）"
-                      rows={3}
-                      className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-zinc-200 text-sm placeholder-zinc-600 resize-none focus:outline-none focus:border-zinc-500"
-                    />
                     <button
                       onClick={handleSubmit}
                       className="w-full bg-zinc-200 hover:bg-zinc-100 text-zinc-900 font-semibold rounded-xl py-3 text-sm transition-colors"
@@ -413,10 +447,6 @@ function BattlePhaseView({
         )}
       </div>
 
-      {/* Turn count */}
-      <div className="text-center text-xs text-zinc-600">
-        ターン {session.turns.length + 1}
-      </div>
     </div>
   );
 }
@@ -694,11 +724,13 @@ export function BattlePage() {
     setSession(prev => prev ? { ...prev, phase: 'battle' } : prev);
   }
 
-  function handleUseCard(card: SkillCard, workInput: string) {
+  function handleUseCard(card: SkillCard) {
     if (!session || !enemy) return;
-    const turn = applyCardToBattle(session, card, enemy, workInput);
+    const turn = applyCardToBattle(session, card, enemy);
     const newInfluence = turn.influenceAfter;
-    const newPhase: BattlePhase = newInfluence <= 0 ? 'understanding' : 'battle';
+    const totalTurns = session.turns.length + 1;
+    const outOfTurns = totalTurns >= MAX_TURNS_PER_BATTLE;
+    const newPhase: BattlePhase = newInfluence <= 0 || outOfTurns ? 'understanding' : 'battle';
 
     const updated: BattleSession = {
       ...session,
