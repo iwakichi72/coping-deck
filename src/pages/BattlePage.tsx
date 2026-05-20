@@ -257,7 +257,6 @@ function CardItem({
   glowKey?: number;
   onSelect: () => void;
 }) {
-  const meta = knownResonance === null ? UNDISCOVERED_META : RESONANCE_META[knownResonance];
   const glowColor = glowResonance ? RESONANCE_GLOW_COLOR[glowResonance] : undefined;
 
   return (
@@ -286,9 +285,6 @@ function CardItem({
         <ResonanceBadge resonance={knownResonance} />
       </div>
       <p className="text-zinc-500 text-xs leading-relaxed line-clamp-2">{card.description}</p>
-      {isSelected && (
-        <p className="text-zinc-500 text-xs mt-2">{meta.hint}</p>
-      )}
     </button>
   );
 }
@@ -566,7 +562,6 @@ function BattlePhaseView({
           <div className="space-y-2">
             {cards.map(card => {
               const known = getKnownResonance(card.id, dexEntry, sessionDiscoveries);
-              const hint = known === null ? UNDISCOVERED_META.hint : RESONANCE_META[known].hint;
               const isJustUsed = lastTurn?.cardId === card.id;
               return (
               <div key={card.id}>
@@ -589,13 +584,9 @@ function BattlePhaseView({
                 {selectedCard?.id === card.id && (
                   <div className="mt-2 bg-zinc-800 border border-zinc-700 rounded-xl p-4 space-y-3">
                     <p className="text-zinc-300 text-sm leading-relaxed">{card.userPrompt}</p>
-                    <p className="text-zinc-500 text-xs">{hint}</p>
                     <HoldToUseButton onCommit={handleSubmit}>
-                      このスキルを使う（長押し）
+                      このスキルを使う
                     </HoldToUseButton>
-                    <p className="text-center text-[10px] text-zinc-600">
-                      ボタンを少し押し続けると発火します
-                    </p>
                   </div>
                 )}
               </div>
