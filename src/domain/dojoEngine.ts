@@ -26,6 +26,30 @@ export function getKnownResonance(
   );
 }
 
+// 療法タイプ → 「この手法は何か」の自然な日本語ラベル。
+// narrative の理由タグ（B1）に使う。語感は「学術的すぎず、でも構造を示せる」を狙う。
+const THERAPY_METHOD_LABEL: Record<string, string> = {
+  CBT: '認知の再構成',
+  DBT: 'マインドフルネス',
+  ACT: '受容と距離',
+  BehavioralActivation: '行動の活性化',
+  Mixed: '統合的アプローチ',
+};
+
+/**
+ * 「なぜ効いたか」を構造的に説明する短いタグ。
+ * 例: 「自責 × 認知の再構成」「衝動 × マインドフルネス」「別角度の受容と距離」。
+ * card と enemy の交点（感情→状況の順）を見て、なければ手法のみ。
+ */
+export function getMatchReason(card: SkillCard, enemy: VirtualEnemy): string {
+  const method = THERAPY_METHOD_LABEL[card.therapyType] ?? '別角度の試み';
+  const sharedEmotion = card.targetEmotions.find(e => enemy.triggeredEmotions.includes(e));
+  if (sharedEmotion) return `${sharedEmotion} × ${method}`;
+  const sharedTag = card.scenarioTags.find(t => enemy.scenarioTags.includes(t));
+  if (sharedTag) return `${sharedTag} × ${method}`;
+  return `別角度の${method}`;
+}
+
 export function getCardResonance(card: SkillCard, enemy: VirtualEnemy): CardResonance {
   if (enemy.recommendedSkillCardIds.includes(card.id)) {
     return 'strong';

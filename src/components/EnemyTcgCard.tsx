@@ -236,6 +236,8 @@ interface EnemyTcgCardProps {
   speechMeta?: ReactNode;
   /** 直前のヒット強度を示すラベル（narrative 中のみ表示） */
   speechVariant?: 'attack' | 'narrative';
+  /** narrative 中の × タップで呼ばれる。指定がなければ × は出さない（=永続表示） */
+  onDismissNarrative?: () => void;
   /** 使ったカードの足跡（B3）。timeline と turn-cap の両方に効く */
   turnHistory: TurnPip[];
   /** バトル上限ターン */
@@ -251,6 +253,7 @@ export function EnemyTcgCard({
   speech,
   speechMeta,
   speechVariant = 'attack',
+  onDismissNarrative,
   turnHistory,
   maxTurns,
   lastDamage,
@@ -307,17 +310,27 @@ export function EnemyTcgCard({
         </div>
       </div>
 
-      {/* Speech bubble — attack line by default, swapped to narrative briefly on hit */}
+      {/* Speech bubble — attack line by default, swapped to narrative on hit (narrative persists until dismissed) */}
       <div className="px-3 pb-3">
         <div
-          className={`rounded-lg px-3 py-2 min-h-[44px] border transition-colors ${
+          className={`relative rounded-lg px-3 py-2 pr-8 min-h-[44px] border transition-colors ${
             isNarrative
               ? 'bg-zinc-800/70 border-zinc-700'
               : 'bg-zinc-900/80 border-zinc-800'
           }`}
         >
+          {isNarrative && onDismissNarrative && (
+            <button
+              type="button"
+              onClick={onDismissNarrative}
+              aria-label="このメッセージを閉じる"
+              className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full text-zinc-500 hover:text-zinc-200 hover:bg-zinc-700/70 transition-colors text-base leading-none"
+            >
+              ×
+            </button>
+          )}
           {isNarrative && speechMeta && (
-            <div className="mb-1 flex items-center gap-2">{speechMeta}</div>
+            <div className="mb-1 flex flex-wrap items-center gap-2">{speechMeta}</div>
           )}
           <p
             className={`text-xs leading-relaxed ${
