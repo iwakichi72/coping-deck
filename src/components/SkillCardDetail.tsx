@@ -1,5 +1,6 @@
 import type { SkillCard, TherapyType } from '../domain/skillCardTypes';
 import { CardBadge } from './CardBadge';
+import { CardArt } from './CardArt';
 
 interface SkillCardDetailProps {
   card: SkillCard;
@@ -13,68 +14,30 @@ const DIFFICULTY_LABELS: Record<number, string> = {
   5: '難しい (★★★★★)',
 };
 
-const HERO_ART: Record<TherapyType, { art: string; rim: string }> = {
-  CBT: {
-    art:
-      'radial-gradient(120% 70% at 25% 0%, rgba(59,130,246,0.5) 0%, transparent 65%),' +
-      'linear-gradient(160deg, rgba(30,64,175,0.5) 0%, rgba(15,23,42,0.85) 100%)',
-    rim: 'rgba(96,165,250,0.4)',
-  },
-  DBT: {
-    art:
-      'radial-gradient(120% 70% at 25% 0%, rgba(168,85,247,0.5) 0%, transparent 65%),' +
-      'linear-gradient(160deg, rgba(88,28,135,0.5) 0%, rgba(15,23,42,0.85) 100%)',
-    rim: 'rgba(192,132,252,0.4)',
-  },
-  ACT: {
-    art:
-      'radial-gradient(120% 70% at 25% 0%, rgba(34,197,94,0.45) 0%, transparent 65%),' +
-      'linear-gradient(160deg, rgba(20,83,45,0.5) 0%, rgba(15,23,42,0.85) 100%)',
-    rim: 'rgba(74,222,128,0.35)',
-  },
-  BehavioralActivation: {
-    art:
-      'radial-gradient(120% 70% at 25% 0%, rgba(249,115,22,0.45) 0%, transparent 65%),' +
-      'linear-gradient(160deg, rgba(124,45,18,0.5) 0%, rgba(15,23,42,0.85) 100%)',
-    rim: 'rgba(251,146,60,0.35)',
-  },
-  Mixed: {
-    art:
-      'radial-gradient(120% 70% at 25% 0%, rgba(161,161,170,0.35) 0%, transparent 65%),' +
-      'linear-gradient(160deg, rgba(63,63,70,0.55) 0%, rgba(15,23,42,0.85) 100%)',
-    rim: 'rgba(212,212,216,0.3)',
-  },
+const HERO_RIM: Record<TherapyType, string> = {
+  CBT: 'rgba(96,165,250,0.4)',
+  DBT: 'rgba(192,132,252,0.4)',
+  ACT: 'rgba(74,222,128,0.35)',
+  BehavioralActivation: 'rgba(251,146,60,0.35)',
+  Mixed: 'rgba(212,212,216,0.3)',
 };
 
 function HeroCard({ card }: { card: SkillCard }) {
-  const art = HERO_ART[card.therapyType];
   return (
     <div
       className="tcg relative w-full max-w-[280px] mx-auto aspect-[5/7] rounded-2xl border border-zinc-800 bg-zinc-950 overflow-hidden"
-      style={{ boxShadow: `inset 0 0 0 1px ${art.rim}` }}
+      style={{ boxShadow: `inset 0 0 0 1px ${HERO_RIM[card.therapyType]}` }}
     >
       <span className="tcg-foil" aria-hidden />
       {/* Art band */}
-      <div
-        className="relative h-[42%] overflow-hidden rounded-t-2xl"
-        style={{ backgroundImage: art.art }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>\")",
-            backgroundSize: '120px 120px',
-            opacity: 0.08,
-            mixBlendMode: 'overlay',
-          }}
-        />
-        <div className="absolute top-2.5 left-2.5">
+      <div className="relative h-[44%] overflow-hidden rounded-t-2xl">
+        <CardArt card={card} motifOpacity={0.65} />
+        <div className="absolute top-2.5 left-2.5 z-[1]">
           <CardBadge therapyType={card.therapyType} />
         </div>
       </div>
       {/* Body */}
-      <div className="px-4 pt-3 pb-3 flex flex-col h-[58%]">
+      <div className="px-4 pt-3 pb-3 flex flex-col h-[56%]">
         <h2 className="text-zinc-100 text-base font-bold leading-snug">{card.title}</h2>
         <p className="text-zinc-400 text-xs leading-relaxed mt-2 line-clamp-4 flex-1">
           {card.description}
