@@ -109,6 +109,8 @@ export function DojoPage() {
   const [showIntro, setShowIntro] = useState(false);
   const [dexEntries, setDexEntries] = useState<DexEntry[]>([]);
   const [pendingQuests, setPendingQuests] = useState<RealWorldQuest[]>([]);
+  const [completingQuestId, setCompletingQuestId] = useState<string | null>(null);
+  const [carriedToast, setCarriedToast] = useState(false);
 
   useEffect(() => {
     const seen =
@@ -128,7 +130,18 @@ export function DojoPage() {
 
   function handleQuestAction(id: string, status: 'done' | 'skipped') {
     updateQuestStatus(id, status);
-    setPendingQuests(getPendingQuests());
+    if (status === 'done') {
+      // Slow the visual removal so the user sees the card "sink" into the journal
+      setCompletingQuestId(id);
+      setCarriedToast(true);
+      setTimeout(() => {
+        setPendingQuests(getPendingQuests());
+        setCompletingQuestId(null);
+      }, 620);
+      setTimeout(() => setCarriedToast(false), 2400);
+    } else {
+      setPendingQuests(getPendingQuests());
+    }
   }
 
   if (showIntro) {
@@ -136,7 +149,24 @@ export function DojoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-24">
+    <div className="min-h-screen bg-zinc-950 pb-24 relative">
+      {/* Quest carried toast */}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50"
+        style={{
+          opacity: carriedToast ? 1 : 0,
+          transform: `translate(-50%, ${carriedToast ? '0' : '-8px'})`,
+          transition: 'opacity 300ms ease-out, transform 300ms ease-out',
+        }}
+      >
+        {carriedToast && (
+          <div className="bg-zinc-100 text-zinc-900 text-xs font-medium rounded-full px-4 py-2 shadow-lg">
+            現実に持ち帰った — 図鑑に刻まれました
+          </div>
+        )}
+      </div>
+
       <div className="max-w-lg mx-auto px-4 pt-8 space-y-6">
         {/* Header */}
         <div className="space-y-1">
@@ -200,28 +230,38 @@ export function DojoPage() {
               </p>
             </div>
             <div className="space-y-2">
-              {pendingQuests.map(quest => (
-                <div
-                  key={quest.id}
-                  className="bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-3 space-y-2"
-                >
-                  <p className="text-zinc-200 text-sm leading-relaxed">{quest.text}</p>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleQuestAction(quest.id, 'done')}
-                      className="text-xs font-medium text-zinc-200 bg-zinc-700 hover:bg-zinc-600 rounded-lg px-3 py-1.5 transition-colors"
-                    >
-                      できた
-                    </button>
-                    <button
-                      onClick={() => handleQuestAction(quest.id, 'skipped')}
-                      className="text-xs font-medium text-zinc-400 border border-zinc-700 hover:border-zinc-500 rounded-lg px-3 py-1.5 transition-colors"
-                    >
-                      見送る
-                    </button>
+              {pendingQuests.map(quest => {
+                const isCompleting = completingQuestId === quest.id;
+                return (
+                  <div
+                    key={quest.id}
+                    className="bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-3 space-y-2"
+                    style={{
+                      transition: 'opacity 500ms ease-out, transform 500ms ease-out',
+                      opacity: isCompleting ? 0 : 1,
+                      transform: isCompleting ? 'translateY(6px)' : 'translateY(0)',
+                    }}
+                  >
+                    <p className="text-zinc-200 text-sm leading-relaxed">{quest.text}</p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleQuestAction(quest.id, 'done')}
+                        disabled={isCompleting}
+                        className="text-xs font-medium text-zinc-200 bg-zinc-700 hover:bg-zinc-600 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+                      >
+                        できた
+                      </button>
+                      <button
+                        onClick={() => handleQuestAction(quest.id, 'skipped')}
+                        disabled={isCompleting}
+                        className="text-xs font-medium text-zinc-400 border border-zinc-700 hover:border-zinc-500 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+                      >
+                        見送る
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

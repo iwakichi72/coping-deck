@@ -3,67 +3,188 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 import { SafetyNotice } from '../components/SafetyNotice';
 import { CardBadge } from '../components/CardBadge';
+import { EnemyTcgCard } from '../components/EnemyTcgCard';
 import { getScenarioById } from '../data/presetScenarios';
 import { getEnemyById } from '../data/presetEnemies';
 import { getCards } from '../storage/skillCardStorage';
-import { saveSession, getDexEntry } from '../storage/dojoStorage';
-import { saveDexEntry } from '../storage/dojoStorage';
+import { saveSession, getDexEntry, saveDexEntry } from '../storage/dojoStorage';
 import { saveQuest } from '../storage/questStorage';
-import { applyCardToBattle, generateRealWorldQuest, updateDexEntry, getNextAttackLine, getCardResonance } from '../domain/dojoEngine';
-import type { BattleSession, BattlePhase, CardResonance } from '../domain/dojoTypes';
+import {
+  applyCardToBattle,
+  generateRealWorldQuest,
+  updateDexEntry,
+  getNextAttackLine,
+  getKnownResonance,
+  suggestNextScenario,
+} from '../domain/dojoEngine';
+import { getDexEntries } from '../storage/dojoStorage';
+import { presetScenarios } from '../data/presetScenarios';
+import type { BattleSession, BattlePhase, CardResonance, DexEntry } from '../domain/dojoTypes';
 import type { SkillCard } from '../domain/skillCardTypes';
 import type { PracticeScenario } from '../domain/dojoTypes';
 import type { VirtualEnemy } from '../domain/dojoTypes';
 import { QuickChips } from '../components/QuickChips';
 import { INSIGHT_CHIPS, appendChip } from '../data/quickChips';
 
-// Influence bar component
-function InfluenceBar({ current, max }: { current: number; max: number }) {
-  const pct = Math.max(0, Math.min(100, (current / max) * 100));
+// Respect prefers-reduced-motion for all bar/silhouette animations
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+  return reduced;
+}
+
+// Influence bar — animates differently per resonance to telegraph "fit" haptically
+function InfluenceBar({
+  current,
+  max,
+  lastResonance,
+  turnKey,
+}: {
+  current: number;
+  max: number;
+  lastResonance?: CardResonance | null;
+  turnKey?: number;
+}) {
+  const targetPct = Math.max(0, Math.min(100, (current / max) * 100));
+  const reduced = useReducedMotion();
+  const [displayPct, setDisplayPct] = useState(targetPct);
+  const [transition, setTransition] = useState('width 500ms ease-out');
+  const [highlight, setHighlight] = useState(false);
+
+  useEffect(() => {
+    if (reduced) {
+      setTransition('width 200ms linear');
+      setDisplayPct(targetPct);
+      return;
+    }
+    if (lastResonance === 'strong') {
+      const overshoot = Math.max(0, targetPct - 4);
+      setTransition('width 280ms cubic-bezier(0.34, 1.3, 0.64, 1)');
+      setDisplayPct(overshoot);
+      setHighlight(true);
+      const t1 = setTimeout(() => {
+        setTransition('width 320ms ease-out');
+        setDisplayPct(targetPct);
+      }, 280);
+      const t2 = setTimeout(() => setHighlight(false), 720);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    }
+    if (lastResonance === 'low') {
+      setTransition('width 520ms steps(3, end)');
+      setDisplayPct(targetPct);
+      return;
+    }
+    // steady or initial
+    setTransition('width 600ms ease-out');
+    setDisplayPct(targetPct);
+  }, [targetPct, lastResonance, turnKey, reduced]);
+
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-zinc-500">
         <span>影響力</span>
         <span>{current} / {max}</span>
       </div>
-      <div className="w-full bg-zinc-800 rounded-full h-2">
+      <div className="w-full bg-zinc-800 rounded-full h-2 overflow-hidden">
         <div
-          className="bg-zinc-400 h-2 rounded-full transition-all duration-700"
-          style={{ width: `${pct}%` }}
+          className={`h-2 rounded-full ${highlight ? 'bg-zinc-200' : 'bg-zinc-400'}`}
+          style={{ width: `${displayPct}%`, transition }}
         />
       </div>
     </div>
   );
 }
 
+// Enemy silhouette — briefly recoils on strong hits
+function EnemyAvatar({
+  emoji,
+  lastResonance,
+  turnKey,
+  size = 'text-3xl',
+}: {
+  emoji: string;
+  lastResonance?: CardResonance | null;
+  turnKey?: number;
+  size?: string;
+}) {
+  const reduced = useReducedMotion();
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    if (reduced || lastResonance !== 'strong') return;
+    setScale(0.92);
+    const t = setTimeout(() => setScale(1), 220);
+    return () => clearTimeout(t);
+  }, [lastResonance, turnKey, reduced]);
+
+  return (
+    <span
+      className={size}
+      style={{
+        display: 'inline-block',
+        transform: `scale(${scale})`,
+        transition: 'transform 220ms ease-out',
+        transformOrigin: 'center',
+      }}
+    >
+      {emoji}
+    </span>
+  );
+}
+
 const RESONANCE_META: Record<CardResonance, { label: string; hint: string; className: string }> = {
   strong: {
-    label: '相性◎',
-    hint: 'この声に特に合うカード',
+    label: '手応えあり',
+    hint: 'この声によく噛み合ったカード',
     className: 'bg-emerald-950/50 text-emerald-300 border-emerald-800/70',
   },
   steady: {
-    label: '相性○',
+    label: '通じた',
     hint: '感情や状況が近いカード',
     className: 'bg-sky-950/50 text-sky-300 border-sky-800/70',
   },
   low: {
-    label: '探索',
+    label: '届きにくい',
     hint: '別角度から試すカード',
     className: 'bg-zinc-800 text-zinc-400 border-zinc-700',
   },
 };
 
-const RESONANCE_WEIGHT: Record<CardResonance, number> = {
-  strong: 0,
-  steady: 1,
-  low: 2,
+const UNDISCOVERED_META = {
+  label: '未',
+  hint: 'まだ試したことのないカード',
+  className: 'bg-zinc-900 text-zinc-600 border-zinc-800',
 };
 
-function ResonanceBadge({ resonance }: { resonance: CardResonance }) {
-  const meta = RESONANCE_META[resonance];
+// 発見済み strong > steady > 未発見 > low の順。未発見が真ん中に来ることで
+// 「探索する余地のあるカード」が自然に上に浮く。
+const RESONANCE_WEIGHT_KNOWN: Record<CardResonance, number> = {
+  strong: 0,
+  steady: 1,
+  low: 3,
+};
+const UNDISCOVERED_WEIGHT = 2;
+
+function resonanceWeight(known: CardResonance | null): number {
+  return known === null ? UNDISCOVERED_WEIGHT : RESONANCE_WEIGHT_KNOWN[known];
+}
+
+function ResonanceBadge({ resonance }: { resonance: CardResonance | null }) {
+  const meta = resonance === null ? UNDISCOVERED_META : RESONANCE_META[resonance];
   return (
-    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.className}`}>
+    <span
+      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.className}`}
+      aria-label={resonance === null ? '未発見のカード' : meta.label}
+    >
       {meta.label}
     </span>
   );
@@ -73,15 +194,15 @@ function ResonanceBadge({ resonance }: { resonance: CardResonance }) {
 function CardItem({
   card,
   isSelected,
-  resonance,
+  knownResonance,
   onSelect,
 }: {
   card: SkillCard;
   isSelected: boolean;
-  resonance: CardResonance;
+  knownResonance: CardResonance | null;
   onSelect: () => void;
 }) {
-  const resonanceMeta = RESONANCE_META[resonance];
+  const meta = knownResonance === null ? UNDISCOVERED_META : RESONANCE_META[knownResonance];
 
   return (
     <button
@@ -97,11 +218,11 @@ function CardItem({
           <CardBadge therapyType={card.therapyType} />
           <span className="text-zinc-200 text-sm font-medium">{card.title}</span>
         </div>
-        <ResonanceBadge resonance={resonance} />
+        <ResonanceBadge resonance={knownResonance} />
       </div>
       <p className="text-zinc-500 text-xs leading-relaxed line-clamp-2">{card.description}</p>
       {isSelected && (
-        <p className="text-zinc-500 text-xs mt-2">{resonanceMeta.hint}</p>
+        <p className="text-zinc-500 text-xs mt-2">{meta.hint}</p>
       )}
     </button>
   );
@@ -156,11 +277,15 @@ function BattlePhaseView({
   session,
   enemy,
   cards,
+  dexEntry,
+  sessionDiscoveries,
   onUseCard,
 }: {
   session: BattleSession;
   enemy: VirtualEnemy;
   cards: SkillCard[];
+  dexEntry: DexEntry | undefined;
+  sessionDiscoveries: Record<string, CardResonance>;
   onUseCard: (card: SkillCard, workInput: string) => void;
 }) {
   const [selectedCard, setSelectedCard] = useState<SkillCard | null>(null);
@@ -187,34 +312,42 @@ function BattlePhaseView({
     setWorkInput('');
   }
 
+  const isNarrative = showNarrative && !!lastTurn;
+  const speechText = isNarrative ? lastNarrative : currentAttackLine;
+  const speechMeta = isNarrative ? (
+    <>
+      <ResonanceBadge resonance={lastTurn.resonance} />
+      <span className="text-zinc-500 text-[11px]">影響力 -{lastTurn.influenceReduction}</span>
+    </>
+  ) : null;
+
   return (
     <div className="space-y-5">
-      {/* Enemy area */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-4">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{enemy.silhouetteEmoji}</span>
-          <div className="flex-1">
-            <div className="text-zinc-200 font-semibold text-sm mb-2">{enemy.name}</div>
-            <InfluenceBar current={session.currentInfluence} max={session.maxInfluence} />
-          </div>
-        </div>
-
-        {/* Attack line */}
-        <div className="bg-zinc-800 rounded-xl px-4 py-3">
-          <div className="text-xs text-zinc-500 mb-1">声</div>
-          <p className="text-zinc-200 text-sm leading-relaxed italic">「{currentAttackLine}」</p>
-        </div>
-
-        {/* Narrative feedback */}
-        {showNarrative && (
-          <div className="bg-zinc-800/60 border border-zinc-700 rounded-lg px-4 py-2 transition-opacity">
-            <div className="flex items-center gap-2 mb-1">
-              <ResonanceBadge resonance={lastTurn.resonance} />
-              <span className="text-zinc-500 text-[11px]">影響力 -{lastTurn.influenceReduction}</span>
-            </div>
-            <p className="text-zinc-400 text-xs">{lastNarrative}</p>
-          </div>
-        )}
+      {/* Enemy TCG card — sticks to the top of the viewport so the influence bar
+          and current voice stay visible while scrolling the card list. */}
+      <div className="sticky top-0 z-20 -mx-4 px-4 pt-2 pb-3 bg-zinc-950">
+        <EnemyTcgCard
+          enemy={enemy}
+          portrait={
+            <EnemyAvatar
+              emoji={enemy.silhouetteEmoji}
+              lastResonance={lastTurn?.resonance ?? null}
+              turnKey={session.turns.length}
+              size="text-5xl"
+            />
+          }
+          bar={
+            <InfluenceBar
+              current={session.currentInfluence}
+              max={session.maxInfluence}
+              lastResonance={lastTurn?.resonance ?? null}
+              turnKey={session.turns.length}
+            />
+          }
+          speech={speechText}
+          speechMeta={speechMeta}
+          speechVariant={isNarrative ? 'narrative' : 'attack'}
+        />
       </div>
 
       {/* Card selection */}
@@ -227,12 +360,15 @@ function BattlePhaseView({
           </div>
         ) : (
           <div className="space-y-2">
-            {cards.map(card => (
+            {cards.map(card => {
+              const known = getKnownResonance(card.id, dexEntry, sessionDiscoveries);
+              const hint = known === null ? UNDISCOVERED_META.hint : RESONANCE_META[known].hint;
+              return (
               <div key={card.id}>
                 <CardItem
                   card={card}
                   isSelected={selectedCard?.id === card.id}
-                  resonance={getCardResonance(card, enemy)}
+                  knownResonance={known}
                   onSelect={() => {
                     if (selectedCard?.id === card.id) {
                       setSelectedCard(null);
@@ -248,9 +384,7 @@ function BattlePhaseView({
                 {selectedCard?.id === card.id && (
                   <div className="mt-2 bg-zinc-800 border border-zinc-700 rounded-xl p-4 space-y-3">
                     <p className="text-zinc-300 text-sm leading-relaxed">{card.userPrompt}</p>
-                    <p className="text-zinc-500 text-xs">
-                      {RESONANCE_META[getCardResonance(card, enemy)].hint}
-                    </p>
+                    <p className="text-zinc-500 text-xs">{hint}</p>
                     {card.quickResponses && card.quickResponses.length > 0 && (
                       <QuickChips
                         chips={card.quickResponses}
@@ -273,7 +407,8 @@ function BattlePhaseView({
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -395,13 +530,17 @@ function AcceptancePhase({
 function CompletePhase({
   session,
   enemy,
+  nextScenario,
   onGoDex,
   onGoHome,
+  onGoNext,
 }: {
   session: BattleSession;
   enemy: VirtualEnemy;
+  nextScenario: PracticeScenario | null;
   onGoDex: () => void;
   onGoHome: () => void;
+  onGoNext: (scenarioId: string) => void;
 }) {
   return (
     <div className="space-y-6">
@@ -445,6 +584,27 @@ function CompletePhase({
         </div>
       )}
 
+      {/* Next scenario suggestion — shown only after acceptance, never as pressure */}
+      {session.accepted && nextScenario && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+          <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+            今日もう少し向き合うなら
+          </div>
+          <div className="space-y-1">
+            <div className="text-zinc-200 text-sm font-medium">{nextScenario.title}</div>
+            <p className="text-zinc-500 text-xs leading-relaxed line-clamp-2">
+              {nextScenario.description}
+            </p>
+          </div>
+          <button
+            onClick={() => onGoNext(nextScenario.id)}
+            className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium rounded-xl py-2.5 text-sm transition-colors"
+          >
+            次の調査へ
+          </button>
+        </div>
+      )}
+
       <div className="space-y-3">
         <button
           onClick={onGoDex}
@@ -456,7 +616,7 @@ function CompletePhase({
           onClick={onGoHome}
           className="w-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 font-medium rounded-xl py-3 transition-colors"
         >
-          ホームへ
+          {session.accepted ? '今日はここまで' : 'ホームへ'}
         </button>
       </div>
     </div>
@@ -472,20 +632,12 @@ export function BattlePage() {
   const enemy = scenario ? getEnemyById(scenario.enemyId) : undefined;
   const allCards = getCards();
 
-  const availableCards = enemy
-    ? [...allCards].sort((a, b) => {
-        const resonanceDiff =
-          RESONANCE_WEIGHT[getCardResonance(a, enemy)] -
-          RESONANCE_WEIGHT[getCardResonance(b, enemy)];
-        if (resonanceDiff !== 0) return resonanceDiff;
-        return a.difficulty - b.difficulty;
-      })
-    : [];
-
   const [session, setSession] = useState<BattleSession | null>(null);
   const [phase, setPhase] = useState<BattlePhase>('intro');
+  const [dexEntry, setDexEntry] = useState<DexEntry | undefined>(undefined);
+  const [sessionDiscoveries, setSessionDiscoveries] = useState<Record<string, CardResonance>>({});
 
-  // Create session on mount
+  // Create session on mount or when navigating to a different scenario
   useEffect(() => {
     if (!scenario || !enemy) return;
     const newSession: BattleSession = {
@@ -502,7 +654,22 @@ export function BattlePage() {
       realWorldQuest: generateRealWorldQuest(scenario.realWorldQuestTemplate, enemy),
     };
     setSession(newSession);
+    setPhase('intro');
+    setDexEntry(getDexEntry(enemy.id));
+    setSessionDiscoveries({});
   }, [scenario, enemy]);
+
+  // Sort cards by known resonance — undiscovered cards land in the middle so
+  // exploration doesn't get buried, and discovered-low sinks naturally to the bottom.
+  const availableCards = enemy
+    ? [...allCards].sort((a, b) => {
+        const aKnown = getKnownResonance(a.id, dexEntry, sessionDiscoveries);
+        const bKnown = getKnownResonance(b.id, dexEntry, sessionDiscoveries);
+        const diff = resonanceWeight(aKnown) - resonanceWeight(bKnown);
+        if (diff !== 0) return diff;
+        return a.difficulty - b.difficulty;
+      })
+    : [];
 
   if (!scenario || !enemy) {
     return (
@@ -541,6 +708,9 @@ export function BattlePage() {
     };
     setSession(updated);
     setPhase(newPhase);
+    // Record the discovery so the badge + sort update immediately in this session,
+    // even before the dex entry is persisted at acceptance time.
+    setSessionDiscoveries(prev => ({ ...prev, [card.id]: turn.resonance }));
     saveSession(updated);
   }
 
@@ -629,15 +799,14 @@ export function BattlePage() {
         )}
 
         {phase === 'battle' && (
-          <>
-            <SafetyNotice />
-            <BattlePhaseView
-              session={session}
-              enemy={enemy}
-              cards={availableCards}
-              onUseCard={handleUseCard}
-            />
-          </>
+          <BattlePhaseView
+            session={session}
+            enemy={enemy}
+            cards={availableCards}
+            dexEntry={dexEntry}
+            sessionDiscoveries={sessionDiscoveries}
+            onUseCard={handleUseCard}
+          />
         )}
 
         {phase === 'understanding' && (
@@ -659,8 +828,14 @@ export function BattlePage() {
           <CompletePhase
             session={session}
             enemy={enemy}
+            nextScenario={
+              session.accepted
+                ? suggestNextScenario(scenario, presetScenarios, getDexEntries())
+                : null
+            }
             onGoDex={() => navigate('/dojo/dex')}
             onGoHome={() => navigate('/')}
+            onGoNext={id => navigate(`/dojo/battle/${id}`)}
           />
         )}
       </div>

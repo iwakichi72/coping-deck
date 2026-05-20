@@ -68,6 +68,12 @@ export interface BattleSession {
   realWorldQuest: string;
 }
 
+export interface DiscoveredResonance {
+  resonance: CardResonance;
+  firstAt: string;
+  hitCount: number;
+}
+
 export interface DexEntry {
   enemyId: string;
   firstEncounteredAt: string;
@@ -78,4 +84,6 @@ export interface DexEntry {
   playerInsights: string[];
   effectiveCardIds: string[];
   realWorldQuestsCompleted: string[];
+  /** 「使ってから分かる」を実装するための per-card 発見記録（v10+） */
+  discoveredResonance?: Record<string, DiscoveredResonance>;
 }

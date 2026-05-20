@@ -5,8 +5,8 @@ const VERSION_KEY = 'coping_deck_version';
 // ⚠️ プリセットカードの内容を変更したら CURRENT_VERSION を必ず bump し
 //    KNOWN_VERSIONS / postV4Versions にも追加すること。
 //    bump 忘れると既存ユーザーには反映されない（refreshPresets が走らない）。
-const CURRENT_VERSION = '9';
-const KNOWN_VERSIONS = new Set(['2', '3', '4', '5', '6', '7', '8', '9']);
+const CURRENT_VERSION = '10';
+const KNOWN_VERSIONS = new Set(['2', '3', '4', '5', '6', '7', '8', '9', '10']);
 
 function runMigration(): void {
   const stored = localStorage.getItem(VERSION_KEY);
@@ -22,11 +22,13 @@ function runMigration(): void {
   localStorage.removeItem('coping_deck_unlocked_cards');
 
   // v4: 「仲間化 → 受容」へのフィールド改名 — battle_sessions と dex_entries を再作成
-  const postV4Versions = new Set(['4', '5', '6', '7', '8', '9']);
+  const postV4Versions = new Set(['4', '5', '6', '7', '8', '9', '10']);
   if (stored === null || !postV4Versions.has(stored)) {
     localStorage.removeItem('coping_deck_battle_sessions');
     localStorage.removeItem('coping_deck_dex_entries');
   }
+  // v10: DexEntry に discoveredResonance を追加。既存エントリは optional のまま
+  //      残し、updateDexEntry でアクセス時に lazy 初期化されるので破壊的変更なし。
 
   // v5+: プリセット拡張 / 更新があるたびに、プリセットだけ最新へ置き換える（ユーザー生成カードは保持）
   refreshPresets();

@@ -1,5 +1,30 @@
-import type { VirtualEnemy, BattleSession, BattleTurn, DexEntry, CardResonance } from './dojoTypes';
+import type {
+  VirtualEnemy,
+  BattleSession,
+  BattleTurn,
+  DexEntry,
+  CardResonance,
+  DiscoveredResonance,
+  PracticeScenario,
+} from './dojoTypes';
 import type { SkillCard } from './skillCardTypes';
+
+/**
+ * 「使ってから分かる」のための表示用ヘルパ。
+ * 過去の図鑑記録 + 現在セッションの発見をマージして、まだ使ったことのない
+ * カードについては null を返す（呼び出し側は「未発見」として描画）。
+ */
+export function getKnownResonance(
+  cardId: string,
+  dexEntry: DexEntry | undefined,
+  sessionDiscoveries: Record<string, CardResonance>
+): CardResonance | null {
+  return (
+    sessionDiscoveries[cardId] ??
+    dexEntry?.discoveredResonance?.[cardId]?.resonance ??
+    null
+  );
+}
 
 export function getCardResonance(card: SkillCard, enemy: VirtualEnemy): CardResonance {
   if (enemy.recommendedSkillCardIds.includes(card.id)) {
@@ -114,6 +139,19 @@ export function updateDexEntry(
     newQuestsCompleted.push(session.realWorldQuest);
   }
 
+  // セッション内で使われたカードの相性を per-card で記録（発見性のための共有メモ）
+  const newDiscovered: Record<string, DiscoveredResonance> = {
+    ...(existing?.discoveredResonance ?? {}),
+  };
+  for (const turn of session.turns) {
+    const prior = newDiscovered[turn.cardId];
+    newDiscovered[turn.cardId] = {
+      resonance: turn.resonance,
+      firstAt: prior?.firstAt ?? now,
+      hitCount: (prior?.hitCount ?? 0) + 1,
+    };
+  }
+
   return {
     enemyId: enemy.id,
     firstEncounteredAt: existing?.firstEncounteredAt ?? now,
@@ -124,7 +162,51 @@ export function updateDexEntry(
     playerInsights: newInsights,
     effectiveCardIds: newEffectiveCardIds,
     realWorldQuestsCompleted: newQuestsCompleted,
+    discoveredResonance: newDiscovered,
   };
+}
+
+/**
+ * 完了画面で「次の調査ケース」として控えめに1件提案する。
+ * 押し付けにならないよう、未観測 → 出会いが浅い既観測の順で選び、
+ * 連戦を勧める表現は呼び出し側のUIで抑える。
+ */
+export function suggestNextScenario(
+  currentScenario: PracticeScenario,
+  scenarios: PracticeScenario[],
+  dexEntries: DexEntry[]
+): PracticeScenario | null {
+  const others = scenarios.filter(s => s.id !== currentScenario.id);
+  if (others.length === 0) return null;
+
+  const accepted = new Set(dexEntries.filter(e => e.isAccepted).map(e => e.enemyId));
+  const everEncountered = new Set(
+    dexEntries.filter(e => e.encounterCount > 0).map(e => e.enemyId)
+  );
+
+  const sharesEmotion = (s: PracticeScenario) =>
+    s.targetEmotions.some(em => currentScenario.targetEmotions.includes(em));
+
+  // 1. 未観測 × 感情が重なる
+  const unobservedNear = others.find(s => !everEncountered.has(s.enemyId) && sharesEmotion(s));
+  if (unobservedNear) return unobservedNear;
+
+  // 2. 未観測 × 難易度が近い
+  const unobservedByDifficulty = [...others]
+    .filter(s => !everEncountered.has(s.enemyId))
+    .sort(
+      (a, b) =>
+        Math.abs(a.difficulty - currentScenario.difficulty) -
+        Math.abs(b.difficulty - currentScenario.difficulty)
+    )[0];
+  if (unobservedByDifficulty) return unobservedByDifficulty;
+
+  // 3. 既観測だが未受容
+  const encounteredButNotAccepted = others.find(s => !accepted.has(s.enemyId));
+  if (encounteredButNotAccepted) return encounteredButNotAccepted;
+
+  // 全て受容済みなら推薦を出さない（達成圧を作らない）
+  return null;
 }
 
 export function applyCardToBattle(
