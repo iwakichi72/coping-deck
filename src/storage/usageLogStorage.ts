@@ -1,19 +1,14 @@
 import type { SkillUsageLog } from '../domain/usageLogTypes';
+import { readList, writeList } from './listStore';
 
 const STORAGE_KEY = 'coping_deck_usage_logs';
 
 export function getLogs(): SkillUsageLog[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as SkillUsageLog[];
-  } catch {
-    return [];
-  }
+  return readList<SkillUsageLog>(STORAGE_KEY);
 }
 
 export function saveLogs(logs: SkillUsageLog[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+  writeList(STORAGE_KEY, logs);
 }
 
 export function saveLog(log: SkillUsageLog): void {

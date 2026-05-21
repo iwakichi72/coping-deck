@@ -1,30 +1,14 @@
 import type { RealWorldQuest, QuestStatus } from '../domain/questTypes';
+import { readList, upsertById, writeList } from './listStore';
 
 const STORAGE_KEY = 'coping_deck_quests';
 
 export function getQuests(): RealWorldQuest[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as RealWorldQuest[];
-  } catch {
-    return [];
-  }
-}
-
-function saveAll(quests: RealWorldQuest[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(quests));
+  return readList<RealWorldQuest>(STORAGE_KEY);
 }
 
 export function saveQuest(quest: RealWorldQuest): void {
-  const quests = getQuests();
-  const idx = quests.findIndex(q => q.id === quest.id);
-  if (idx >= 0) {
-    quests[idx] = quest;
-  } else {
-    quests.push(quest);
-  }
-  saveAll(quests);
+  upsertById(STORAGE_KEY, quest, q => q.id);
 }
 
 export function updateQuestStatus(
@@ -43,7 +27,7 @@ export function updateQuestStatus(
     note: note ?? quests[idx].note,
   };
   quests[idx] = updated;
-  saveAll(quests);
+  writeList(STORAGE_KEY, quests);
   return updated;
 }
 

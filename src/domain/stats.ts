@@ -36,22 +36,7 @@ export function computeCardStatsMap(logs: SkillUsageLog[]): Map<string, CardStat
 }
 
 export function computeHomeStats(cards: SkillCard[], logs: SkillUsageLog[]): HomeStats {
-  // Compute per-card stats
-  const statsMap = new Map<string, { count: number; totalEff: number }>();
-
-  for (const log of logs) {
-    const existing = statsMap.get(log.cardId) ?? { count: 0, totalEff: 0 };
-    statsMap.set(log.cardId, {
-      count: existing.count + 1,
-      totalEff: existing.totalEff + log.effectiveness,
-    });
-  }
-
-  const cardStats: CardStats[] = Array.from(statsMap.entries()).map(([cardId, s]) => ({
-    cardId,
-    useCount: s.count,
-    avgEffectiveness: s.count > 0 ? s.totalEff / s.count : 0,
-  }));
+  const cardStats = Array.from(computeCardStatsMap(logs).values());
 
   const topCards = [...cardStats]
     .sort((a, b) => b.avgEffectiveness - a.avgEffectiveness || b.useCount - a.useCount)

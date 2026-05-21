@@ -1,31 +1,19 @@
 import type { SkillCard } from '../domain/skillCardTypes';
 import { removeFavorite } from './favoritesStorage';
+import { readList, upsertById, writeList } from './listStore';
 
 const STORAGE_KEY = 'coping_deck_skill_cards';
 
 export function getCards(): SkillCard[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as SkillCard[];
-  } catch {
-    return [];
-  }
+  return readList<SkillCard>(STORAGE_KEY);
 }
 
 export function saveCards(cards: SkillCard[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+  writeList(STORAGE_KEY, cards);
 }
 
 export function saveCard(card: SkillCard): void {
-  const cards = getCards();
-  const index = cards.findIndex(c => c.id === card.id);
-  if (index >= 0) {
-    cards[index] = card;
-  } else {
-    cards.push(card);
-  }
-  saveCards(cards);
+  upsertById(STORAGE_KEY, card, c => c.id);
 }
 
 export function deleteCard(id: string): void {
