@@ -1,6 +1,7 @@
 import type { SkillCard, TherapyType } from '../domain/skillCardTypes';
 import { CardBadge } from './CardBadge';
 import { CardArt } from './CardArt';
+import { DifficultyPips } from './DifficultyPips';
 
 interface SkillCardDetailProps {
   card: SkillCard;
@@ -43,16 +44,7 @@ function HeroCard({ card }: { card: SkillCard }) {
           {card.description}
         </p>
         <div className="flex items-center justify-between text-[10px] text-zinc-500 mt-2 pt-2 border-t border-zinc-800/80">
-          <span className="flex items-center gap-0.5" aria-label={`難易度 ${card.difficulty}/5`}>
-            {[1, 2, 3, 4, 5].map(i => (
-              <span
-                key={i}
-                className={`w-1.5 h-1.5 rotate-45 ${
-                  i <= card.difficulty ? 'bg-zinc-300' : 'bg-zinc-700'
-                }`}
-              />
-            ))}
-          </span>
+          <DifficultyPips n={card.difficulty} />
           {card.isPreset && <span className="tracking-wider text-zinc-600">PRESET</span>}
         </div>
       </div>

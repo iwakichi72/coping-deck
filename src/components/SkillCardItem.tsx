@@ -1,6 +1,8 @@
 import type { SkillCard, TherapyType } from '../domain/skillCardTypes';
+import { THERAPY_LABELS } from '../domain/skillCardTypes';
 import type { CardStats } from '../domain/stats';
 import { CardArt } from './CardArt';
+import { DifficultyPips } from './DifficultyPips';
 
 interface SkillCardItemProps {
   card: SkillCard;
@@ -9,14 +11,6 @@ interface SkillCardItemProps {
   onClick: () => void;
   variant?: 'grid' | 'hand';
 }
-
-const THERAPY_LABELS: Record<TherapyType, string> = {
-  CBT: 'CBT',
-  DBT: 'DBT',
-  ACT: 'ACT',
-  BehavioralActivation: '行動活性化',
-  Mixed: 'Mixed',
-};
 
 const THERAPY_FRAME: Record<TherapyType, { rim: string; chip: string }> = {
   CBT: { rim: 'rgba(96,165,250,0.35)', chip: 'bg-blue-950/60 text-blue-200 border-blue-700/60' },
@@ -101,20 +95,5 @@ export function SkillCardItem({ card, stats, isFavorite, onClick, variant = 'gri
         </div>
       </div>
     </button>
-  );
-}
-
-function DifficultyPips({ n }: { n: number }) {
-  return (
-    <span className="flex items-center gap-0.5" aria-label={`難易度 ${n}/5`}>
-      {[1, 2, 3, 4, 5].map(i => (
-        <span
-          key={i}
-          className={`w-1.5 h-1.5 rotate-45 ${
-            i <= n ? 'bg-zinc-300' : 'bg-zinc-700'
-          }`}
-        />
-      ))}
-    </span>
   );
 }

@@ -9,6 +9,7 @@ import { ScoreSlider } from '../components/ScoreSlider';
 import { SafetyNotice } from '../components/SafetyNotice';
 import { CardBadge } from '../components/CardBadge';
 import { QuickChips } from '../components/QuickChips';
+import { RatingScale } from '../components/RatingScale';
 import { POST_USE_CHIPS, appendChip } from '../data/quickChips';
 
 type Step = 'before' | 'steps' | 'work' | 'after' | 'rate' | 'done';
@@ -289,51 +290,19 @@ export function UseCardPage() {
           <div className="space-y-6">
             <p className="text-zinc-400 text-sm">スキルの評価をしてください。</p>
 
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-medium text-zinc-300">効果</label>
-                <span className="text-lg font-bold text-zinc-100">{effectiveness}/5</span>
-              </div>
-              <p className="text-xs text-zinc-500">このスキルはどれくらい効果がありましたか？</p>
-              <div className="flex gap-2">
-                {[1, 2, 3, 4, 5].map(v => (
-                  <button
-                    key={v}
-                    onClick={() => setEffectiveness(v)}
-                    className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
-                      effectiveness === v
-                        ? 'bg-zinc-200 text-zinc-900 border-zinc-200'
-                        : 'bg-zinc-800 text-zinc-400 border-zinc-700 hover:border-zinc-500'
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <RatingScale
+              label="効果"
+              description="このスキルはどれくらい効果がありましたか？"
+              value={effectiveness}
+              onChange={setEffectiveness}
+            />
 
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-medium text-zinc-300">使いやすさ</label>
-                <span className="text-lg font-bold text-zinc-100">{ease}/5</span>
-              </div>
-              <p className="text-xs text-zinc-500">このスキルはどれくらい使いやすかったですか？</p>
-              <div className="flex gap-2">
-                {[1, 2, 3, 4, 5].map(v => (
-                  <button
-                    key={v}
-                    onClick={() => setEase(v)}
-                    className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
-                      ease === v
-                        ? 'bg-zinc-200 text-zinc-900 border-zinc-200'
-                        : 'bg-zinc-800 text-zinc-400 border-zinc-700 hover:border-zinc-500'
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <RatingScale
+              label="使いやすさ"
+              description="このスキルはどれくらい使いやすかったですか？"
+              value={ease}
+              onChange={setEase}
+            />
 
             <div className="space-y-2">
               <label className="block text-sm font-medium text-zinc-300">

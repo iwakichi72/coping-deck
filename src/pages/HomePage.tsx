@@ -7,12 +7,9 @@ import { getLogs } from '../storage/usageLogStorage';
 import { getPendingQuests, updateQuestStatus } from '../storage/questStorage';
 import { matchCardsForEmotion } from '../domain/emotionMatcher';
 import type { SkillCard, EmotionType } from '../domain/skillCardTypes';
+import { EMOTIONS } from '../domain/skillCardTypes';
 import type { SkillUsageLog } from '../domain/usageLogTypes';
 import type { RealWorldQuest } from '../domain/questTypes';
-
-const EMOTIONS: EmotionType[] = [
-  '不安', '怒り', '落ち込み', '自責', '焦り', '回避', '孤独', '無気力',
-];
 
 export function HomePage() {
   const navigate = useNavigate();

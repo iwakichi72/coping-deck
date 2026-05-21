@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TherapyType, EmotionType, Difficulty } from '../domain/skillCardTypes';
+import { EMOTIONS } from '../domain/skillCardTypes';
 import type { SkillCard } from '../domain/skillCardTypes';
 import { generateSkillCards } from '../domain/skillCardGenerator';
 import { saveCard } from '../storage/skillCardStorage';
@@ -14,8 +15,6 @@ const THERAPY_OPTIONS: { value: TherapyType; label: string }[] = [
   { value: 'BehavioralActivation', label: '行動活性化' },
   { value: 'Mixed', label: 'ミックス（自動選択）' },
 ];
-
-const EMOTIONS: EmotionType[] = ['不安', '怒り', '落ち込み', '自責', '焦り', '回避', '孤独', '無気力'];
 
 export function GeneratorPage() {
   const navigate = useNavigate();
