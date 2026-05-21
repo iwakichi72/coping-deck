@@ -4,6 +4,9 @@
  * 約 ±28 の範囲に収まるよう描く。
  * stroke は currentColor。呼び出し側で色と透明度を制御。
  */
+/* eslint-disable react-refresh/only-export-components --
+   このファイルは SVG コンポーネントのレジストリで、Motifs Record を経由してのみ参照される。
+   ファイル単位で fast-refresh の対象から外す。 */
 
 export type MotifKey =
   | 'wave'

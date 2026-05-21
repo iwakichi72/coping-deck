@@ -176,7 +176,7 @@ function DexDetail({ enemyId, entry, onClose }: DexDetailProps) {
             </div>
             {sessionEntries.length === 0 ? (
               <p className="text-zinc-600 text-xs leading-relaxed">
-                まだ記録はありません。アリーナでこのパターンと向き合うと、ここに時系列で残ります。
+                まだ記録はありません。心道場でこのパターンと向き合うと、ここに時系列で残ります。
               </p>
             ) : (
               <div className="space-y-2">
